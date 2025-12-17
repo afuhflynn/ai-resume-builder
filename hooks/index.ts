@@ -65,6 +65,69 @@ export function useResumes(page: number, limit: number) {
   });
 }
 
+export function useResume(id: string) {
+  return useQuery({
+    queryKey: ["resume", id],
+    queryFn: () => api.resume.getById(id),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    retry: 1,
+    retryDelay: 1000,
+    enabled: !!id, // Only fetch if id exists
+  });
+}
+
+export function useUpdateResume(id: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: any) => api.resume.update({ id, data }),
+    // Optimistic update for instant UI feedback
+    onMutate: async (newData) => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ["resume", id] });
+
+      // Snapshot previous value
+      const previousResume = queryClient.getQueryData(["resume", id]);
+
+      // Optimistically update to the new value
+      queryClient.setQueryData(["resume", id], (old: any) => ({
+        ...old,
+        ...newData,
+      }));
+
+      return { previousResume };
+    },
+    onError: (err, newData, context) => {
+      // Rollback on error
+      if (context?.previousResume) {
+        queryClient.setQueryData(["resume", id], context.previousResume);
+      }
+      toast.error(`Failed to update resume: ${err?.message}`);
+    },
+    onSuccess: () => {
+      // Invalidate and refetch
+      queryClient.invalidateQueries({ queryKey: ["resume", id] });
+      queryClient.invalidateQueries({ queryKey: ["resumes"] });
+    },
+  });
+}
+
+export function useTemplates() {
+  return useQuery({
+    queryKey: ["templates"],
+    queryFn: () => api.template.getAll(),
+    staleTime: 24 * 60 * 60 * 1000, // 24 hours
+    gcTime: 24 * 60 * 60 * 1000, // 24 hours
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    retry: 2,
+    retryDelay: 1000,
+  });
+}
+
 export function useDeleteResume({
   page,
   limit,

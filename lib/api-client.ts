@@ -107,6 +107,15 @@ export const api = {
       apiRequest(`/resumes?page=${page}&limit=${limit}`, {
         method: "GET",
       }),
+    getById: (id: string): Promise<Resume | null> =>
+      apiRequest(`/resumes/${id}`, {
+        method: "GET",
+      }),
+    update: ({ id, data }: { id: string; data: any }): Promise<Resume | null> =>
+      apiRequest(`/resumes/${id}`, {
+        method: "PUT",
+        body: data,
+      }),
     delete: ({ id }: { id: string }): Promise<{ success: boolean } | null> =>
       apiRequest(`/resumes/${id}`, {
         method: "DELETE",
@@ -125,6 +134,12 @@ export const api = {
       apiRequest("/ai/generate", {
         method: "POST",
         body: data,
+      }),
+  },
+  template: {
+    getAll: (): Promise<any[] | null> =>
+      apiRequest("/templates", {
+        method: "GET",
       }),
   },
   ai: {

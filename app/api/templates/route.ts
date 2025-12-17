@@ -4,15 +4,19 @@ import { prisma } from "@/lib/prisma";
 export async function GET() {
   try {
     const templates = await prisma.resumeTemplate.findMany({
-      where: { isActive: true },
-      orderBy: [{ isPremium: "asc" }, { name: "asc" }],
+      where: {
+        isActive: true,
+      },
+      orderBy: {
+        createdAt: "asc",
+      },
       select: {
         id: true,
         name: true,
         description: true,
         thumbnail: true,
-        designJson: true,
         isPremium: true,
+        designJson: true,
       },
     });
 

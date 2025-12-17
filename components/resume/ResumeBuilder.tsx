@@ -32,21 +32,32 @@ import { searchParamsSchema } from "@/nuqs";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useResumeStore } from "@/lib/store/resume-store";
+import { useResume, useUpdateResume, useTemplates } from "@/hooks";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function ResumeBuilder({ id }: { id: string }) {
+  const queryClient = useQueryClient();
+
+  // Fetch resume data using TanStack Query
+  const { data: fetchedResume, isLoading: isFetchingResume } = useResume(id);
+
+  // Fetch templates (cached for 24 hours)
+  const { data: templates } = useTemplates();
+
+  // Update mutation with optimistic updates
+  const updateResumeMutation = useUpdateResume(id);
+
   const {
-    saveResume,
-    loadResume,
-    isSaving,
-    isLoading,
     resumeData,
     updateTemplate,
     updateThemeColor,
     setResumeData,
-    downloadPDF, // NEW
-    regenerateAssets, // NEW
-    isGeneratingAssets, // NEW
+    downloadPDF,
+    regenerateAssets,
+    isGeneratingAssets,
+    isSaving,
   } = useResumeStore();
+
   const isMobile = useIsMobile();
   const [params, setParams] = useQueryStates(searchParamsSchema);
   const { build_tab, build_active_tab, build_ai_tab } = params;
@@ -61,24 +72,136 @@ export function ResumeBuilder({ id }: { id: string }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isImporting, setIsImporting] = useState(false);
 
-  const [isDownloading, setIsDownloading] = useState(false);
+  // Load resume data into Zustand store when fetched
+  useEffect(() => {
+    if (fetchedResume && !isFetchingResume) {
+      setResumeData({
+        templateId: (fetchedResume.templateId || "modern") as TemplateId,
+        industry: fetchedResume.industry || null,
+        regionalStandard: fetchedResume.regionalStandard || null,
+        experience:
+          (fetchedResume.experiences as unknown as WorkExperience[]) || [],
+        education: (fetchedResume.educations as unknown as Education[]) || [],
+        skills: (fetchedResume.skills as unknown as Skill[]) || [],
+        personalInfo: {
+          fullName: fetchedResume.fullName || "",
+          email: fetchedResume.email || "",
+          phone: fetchedResume.phone || "",
+          location: fetchedResume.location || "",
+          website: fetchedResume.website || "",
+          linkedin: fetchedResume.linkedin || "",
+          x: fetchedResume.x || "",
+          jobTitle: fetchedResume.jobTitle || "",
+        },
+        themeColor: fetchedResume.colorTheme || "#334155",
+        projects: (fetchedResume.projects as unknown as Project[]) || [],
+        summary: fetchedResume.professionalSummary || "",
+        title: fetchedResume.title || "",
+      });
+    }
+  }, [fetchedResume, isFetchingResume, setResumeData]);
 
-  // Remove the old reactToPrintFn and replace with this:
   const handleDownloadPDF = async () => {
     await downloadPDF(id);
   };
 
-  // Update the save button handler:
   const handleSave = async () => {
-    const savedResume = await saveResume(id, resumeData);
-
-    // Optional: If you want to show asset generation status
-    if (savedResume && savedResume.id) {
-      toast.info("Generating PDF and thumbnail...", {
-        description: "This may take a few seconds",
-        duration: 3000,
-      });
+    if (id === "new") {
+      toast.error("Please create a resume first");
+      return;
     }
+
+    const calculateCompleteness = (data: ResumeData) => {
+      let score = 0;
+      if (data.personalInfo.fullName) score += 20;
+      if (data.personalInfo.email) score += 10;
+      if (data.summary) score += 15;
+      if (data.experience.length > 0) score += 25;
+      if (data.education.length > 0) score += 15;
+      if (data.skills.length > 0) score += 10;
+      if (data.projects.length > 0) score += 5;
+      return Math.min(score, 100);
+    };
+
+    const payload = {
+      title: resumeData.personalInfo.fullName
+        ? `${resumeData.personalInfo.fullName}'s Resume`
+        : resumeData.title || "Untitled Resume",
+      fullName: resumeData.personalInfo.fullName,
+      jobTitle: resumeData.personalInfo.jobTitle,
+      email: resumeData.personalInfo.email,
+      phone: resumeData.personalInfo.phone,
+      location: resumeData.personalInfo.location,
+      website: resumeData.personalInfo.website,
+      linkedin: resumeData.personalInfo.linkedin,
+      x: resumeData.personalInfo.x,
+      professionalSummary: resumeData.summary,
+      experiences: resumeData.experience,
+      skills: resumeData.skills,
+      projects: resumeData.projects,
+      educations: resumeData.education,
+      completeness: calculateCompleteness(resumeData),
+      templateId: resumeData.templateId,
+      colorTheme: resumeData.themeColor,
+      industry: resumeData.industry,
+      regionalStandard: resumeData.regionalStandard,
+    };
+
+    updateResumeMutation.mutate(payload, {
+      onSuccess: () => {
+        toast.success("Resume saved successfully!");
+      },
+      onError: (error) => {
+        toast.error("Failed to save resume", {
+          description: error.message,
+        });
+      },
+    });
+  };
+
+  // Fast template switching with optimistic update
+  const handleTemplateChange = (templateId: string) => {
+    // Update local state immediately
+    updateTemplate(templateId as TemplateId);
+
+    // Optimistically update cache
+    queryClient.setQueryData(["resume", id], (old: any) => ({
+      ...old,
+      templateId,
+    }));
+
+    // Save to backend
+    updateResumeMutation.mutate(
+      { templateId },
+      {
+        onError: () => {
+          // Rollback handled by mutation
+          toast.error("Failed to update template");
+        },
+      }
+    );
+  };
+
+  // Fast theme color change with optimistic update
+  const handleThemeColorChange = (color: string) => {
+    // Update local state immediately
+    updateThemeColor(color);
+
+    // Optimistically update cache
+    queryClient.setQueryData(["resume", id], (old: any) => ({
+      ...old,
+      colorTheme: color,
+    }));
+
+    // Save to backend
+    updateResumeMutation.mutate(
+      { colorTheme: color },
+      {
+        onError: () => {
+          toast.error("Failed to update theme color");
+        },
+      }
+    );
   };
 
   const handleImportClick = () => {
@@ -99,296 +222,239 @@ export function ResumeBuilder({ id }: { id: string }) {
         body: formData,
       });
 
-      if (!res.ok) throw new Error("Import failed");
+      if (!res.ok) throw new Error("Failed to import resume");
 
-      const { data } = await res.json();
-
-      // Update local state with imported data
-      // Merge with existing ID and template settings if needed, or just overwrite content
-      setResumeData({
-        ...resumeData,
-        ...data,
-        // Preserve ID if it exists in current state (though resumeData doesn't have ID, it's passed as prop)
-        // Actually resumeData structure matches what we get back mostly
-      });
-
-      alert("Resume parsed and imported successfully!");
+      const data = await res.json();
+      setResumeData(data);
+      toast.success("Resume imported successfully");
     } catch (error) {
-      console.error(error);
-      alert("Failed to import resume");
+      toast.error("Failed to import resume");
     } finally {
       setIsImporting(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
-  useEffect(() => {
-    if (id && id !== "new") {
-      loadResume(id);
-    }
-  }, [id]);
-
-  const handleActiveTab = (tab: string) => {
-    setParams({
-      ...params,
-      build_active_tab: tab,
-    });
-  };
-  const handleBuildTab = (tab: string) => {
-    setParams({
-      ...params,
-      build_tab: tab,
-    });
-  };
-
-  const handleAITab = (tab: string) => {
-    setParams({
-      ...params,
-      build_ai_tab: tab,
-    });
-  };
-
-  if (isLoading) {
+  if (isFetchingResume) {
     return (
-      <div className="h-screen flex items-center justify-center">
+      <div className="flex items-center justify-center h-screen">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (isMobile) {
-    return (
-      <div className="p-4 h-screen flex items-center justify-center">
-        <p className="text-sm text-center">
-          Mobile editor not yet available. Use a device with a larger screen
-          display.
-        </p>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col h-screen bg-background">
-      <input
-        type="file"
-        ref={fileInputRef}
-        className="hidden"
-        accept=".pdf,.docx,.txt"
-        onChange={handleFileChange}
-      />
       {/* Header */}
-      <header className="flex items-center justify-between px-6 py-3 border-b bg-card z-10 sticky top-0 h-[69px] ">
-        <div className="flex items-center gap-4">
-          <Link href="/resumes">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-lg font-semibold">Resume Editor</h1>
-            <p className="text-xs text-muted-foreground">
-              {isSaving ? "Saving..." : resumeData.title || "Untitled"}
-            </p>
+      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+        <div className="container flex h-16 items-center justify-between px-4">
+          <div className="flex items-center gap-4">
+            <Link href="/resumes">
+              <Button variant="ghost" size="icon">
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-lg font-semibold">
+                {resumeData.personalInfo.fullName || "Untitled Resume"}
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                {isSaving || updateResumeMutation.isPending
+                  ? "Saving..."
+                  : updateResumeMutation.isSuccess
+                  ? "Saved"
+                  : "Ready to save"}
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            onClick={handleImportClick}
-            disabled={isImporting}
-          >
-            {isImporting ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Upload className="h-4 w-4" />
-            )}
-            Import
-          </Button>
-          <VersionHistory
-            resumeId={id}
-            onRestore={() => {
-              // Reload the resume after restore
-              if (id && id !== "new") {
-                loadResume(id);
-              }
-            }}
-          />
-          <Button variant="outline" size="sm" className="gap-2">
-            <LayoutTemplate className="h-4 w-4" />
-            Templates
-          </Button>
-          {build_active_tab === "preview" ? (
+          <div className="flex items-center gap-2">
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              accept=".pdf"
+              className="hidden"
+            />
             <Button
               variant="outline"
               size="sm"
-              className="gap-2 hover:bg-input/50 bg-accent text-accent-foreground"
-              onClick={() => handleActiveTab("editor")}
+              onClick={handleImportClick}
+              disabled={isImporting}
             >
-              <EyeClosed className="h-4 w-4" />
-              Editor
+              {isImporting ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : (
+                <Upload className="h-4 w-4 mr-2" />
+              )}
+              Import
             </Button>
-          ) : (
             <Button
               variant="outline"
               size="sm"
-              className="gap-2"
-              onClick={() => handleActiveTab("preview")}
+              onClick={() => regenerateAssets(id)}
+              disabled={isGeneratingAssets}
             >
-              <Eye className="h-4 w-4" />
-              Preview
+              {isGeneratingAssets ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : (
+                <RefreshCw className="h-4 w-4 mr-2" />
+              )}
+              Regenerate
             </Button>
-          )}
-
-          <Separator orientation="vertical" className="h-6 mx-2" />
-          <Button variant="outline" size="sm" className="gap-2">
-            <Share2 className="h-4 w-4" />
-            Share
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            onClick={handleDownloadPDF}
-            disabled={isDownloading || id === "new"}
-          >
-            {isDownloading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Download className="h-4 w-4" />
-            )}
-            Download PDF
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            onClick={() => regenerateAssets(id)}
-            disabled={id === "new" || isGeneratingAssets}
-          >
-            {isGeneratingAssets ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="h-4 w-4" />
-            )}
-            Regenerate
-          </Button>
-          <Button
-            size="sm"
-            className="gap-2"
-            onClick={handleSave}
-            disabled={isSaving}
-          >
-            {isSaving ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Save className="h-4 w-4" />
-            )}
-            Save
-          </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleSave()}
+              disabled={isSaving || updateResumeMutation.isPending}
+            >
+              {isSaving || updateResumeMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : (
+                <Save className="h-4 w-4 mr-2" />
+              )}
+              Save
+            </Button>
+            <Button size="sm" onClick={handleDownloadPDF}>
+              <Download className="h-4 w-4 mr-2" />
+              Download PDF
+            </Button>
+          </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <div className="flex overflow-hidden h-[calc(100% - 69px)]">
-        {/* Left Panel - Editor */}
-        {build_active_tab !== "preview" && (
-          <div className="w-1/2 border-r flex flex-col bg-background h-full ">
+      <div className="flex-1 overflow-hidden">
+        <div className="grid h-full lg:grid-cols-2 gap-0">
+          {/* Editor Panel */}
+          <div
+            className={cn(
+              "border-r",
+              isMobile && build_tab === "preview" && "hidden"
+            )}
+          >
             <Tabs
-              defaultValue={build_tab}
-              onValueChange={(value) => handleBuildTab(value)}
-              className="flex-1 flex flex-col h-full"
+              value={build_active_tab || "editor"}
+              onValueChange={(value) => setParams({ build_active_tab: value })}
+              className="h-full flex flex-col"
             >
-              <div className="px-6 py-2 border-b h-full sticky top-0 bg-background! z-12">
-                <TabsList className="w-full justify-start p-0 h-auto gap-6 bg-transparent">
-                  <TabsTrigger
-                    value="content"
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-0 py-2"
-                  >
-                    Content
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="design"
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-0 py-2"
-                  >
-                    Design
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="ai"
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-0 py-2"
-                  >
-                    AI Assistant
-                  </TabsTrigger>
+              <div className="border-b px-4">
+                <TabsList className="w-full justify-start">
+                  <TabsTrigger value="editor">Editor</TabsTrigger>
+                  <TabsTrigger value="template">Template</TabsTrigger>
+                  <TabsTrigger value="ai">AI Tools</TabsTrigger>
                 </TabsList>
               </div>
 
-              <ScrollArea className="flex-1 h-full w-full">
-                <TabsContent value="content" className="m-0 p-0">
+              <ScrollArea className="flex-1">
+                <TabsContent value="editor" className="mt-0 p-4">
                   <ResumeEditor />
                 </TabsContent>
-                <TabsContent
-                  value="design"
-                  className="m-0 p-6 flex flex-col gap-8 h-full w-full"
-                >
-                  <TemplateSelector
-                    selectedTemplate={resumeData.templateId}
-                    onSelect={updateTemplate}
-                    className="sm:max-w-[calc(1/2 * (100% - 40%))]"
-                  />
+
+                <TabsContent value="template" className="mt-0 p-4 space-y-6">
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4">
+                      Choose Template
+                    </h3>
+                    <TemplateSelector
+                      selectedTemplate={resumeData.templateId}
+                      onSelectTemplate={handleTemplateChange}
+                      templates={templates || []}
+                    />
+                  </div>
                   <Separator />
-                  <ColorPicker
-                    selectedColor={resumeData.themeColor}
-                    onSelect={updateThemeColor}
-                  />
+                  <div>
+                    <h3 className="text-lg font-semibold mb-4">Theme Color</h3>
+                    <ColorPicker
+                      color={resumeData.themeColor}
+                      onChange={handleThemeColorChange}
+                    />
+                  </div>
                 </TabsContent>
-                <TabsContent value="ai" className="m-0 p-6">
+
+                <TabsContent value="ai" className="mt-0 p-4">
                   <Tabs
-                    defaultValue={build_ai_tab}
-                    onValueChange={(value) => handleAITab(value)}
-                    className="w-full"
+                    value={build_ai_tab || "optimizer"}
+                    onValueChange={(value) =>
+                      setParams({ build_ai_tab: value })
+                    }
                   >
-                    <TabsList className="grid w-full grid-cols-2 mb-6">
-                      <TabsTrigger value="cover_letter">
+                    <TabsList className="w-full">
+                      <TabsTrigger value="optimizer" className="flex-1">
+                        ATS Optimizer
+                      </TabsTrigger>
+                      <TabsTrigger value="cover-letter" className="flex-1">
                         Cover Letter
                       </TabsTrigger>
-                      <TabsTrigger value="ats">ATS Optimization</TabsTrigger>
                     </TabsList>
-                    <TabsContent value="cover_letter">
-                      <CoverLetterChat />
-                    </TabsContent>
-                    <TabsContent value="ats">
+
+                    <TabsContent value="optimizer" className="mt-4">
                       <ATSOptimizer />
+                    </TabsContent>
+
+                    <TabsContent value="cover-letter" className="mt-4">
+                      <CoverLetterChat />
                     </TabsContent>
                   </Tabs>
                 </TabsContent>
               </ScrollArea>
             </Tabs>
           </div>
-        )}
 
-        {/* Right Panel - Preview */}
-        <div
-          className={cn(
-            "w-1/2 bg-muted/30 flex flex-col items-center",
-            build_active_tab === "preview" ? "w-full" : ""
-          )}
-        >
-          <ScrollArea className="flex-1 overflow-y-auto p-8 flex justify-center">
-            <div
-              className={cn(
-                "w-full origin-top scale-100 transition-transform shadow-2xl",
-                build_active_tab === "preview" ? "max-w-[256mm]" : ""
-              )}
-            >
-              <div ref={contentRef}>
+          {/* Preview Panel */}
+          <div
+            className={cn(
+              "bg-slate-100",
+              isMobile && build_tab !== "preview" && "hidden"
+            )}
+          >
+            <div className="h-full flex flex-col">
+              <div className="border-b bg-background px-4 py-3 flex items-center justify-between">
+                <h3 className="font-semibold">Preview</h3>
+                {isMobile && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setParams({ build_tab: "editor" })}
+                  >
+                    <EyeClosed className="h-4 w-4 mr-2" />
+                    Hide Preview
+                  </Button>
+                )}
+              </div>
+              <div className="flex-1 overflow-auto">
                 <ResumePreview />
               </div>
             </div>
-          </ScrollArea>
+          </div>
         </div>
       </div>
+
+      {/* Mobile Toggle */}
+      {isMobile && (
+        <div className="fixed bottom-4 right-4 z-50">
+          <Button
+            size="lg"
+            onClick={() =>
+              setParams({
+                build_tab: build_tab === "preview" ? "editor" : "preview",
+              })
+            }
+            className="rounded-full shadow-lg"
+          >
+            {build_tab === "preview" ? (
+              <>
+                <LayoutTemplate className="h-5 w-5 mr-2" />
+                Editor
+              </>
+            ) : (
+              <>
+                <Eye className="h-5 w-5 mr-2" />
+                Preview
+              </>
+            )}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

@@ -18,6 +18,7 @@ import { Loader2, Copy, Wand2, Send, RefreshCw, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useResumeStore } from "@/lib/store/resume-store";
 
 interface CoverLetterChatProps {
   resumeData?: any;
@@ -34,8 +35,8 @@ export function CoverLetterChat({
   resumeData: externalResumeData,
   initialData,
 }: CoverLetterChatProps = {}) {
-  const resumeContext = useResume();
-  const resumeData = externalResumeData || resumeContext?.resumeData;
+  const { resumeData: storeResumeData } = useResumeStore();
+  const resumeData = externalResumeData || storeResumeData;
 
   const [step, setStep] = useState<"input" | "chat">(
     initialData ? "chat" : "input"

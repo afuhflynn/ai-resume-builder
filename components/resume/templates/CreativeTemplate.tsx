@@ -28,9 +28,8 @@ export function CreativeTemplate({
             {personalInfo.fullName.charAt(0)}
           </div>
           <h1
-            className="text-2xl font-bold text-center leading-tight"
+            className="text-2xl font-bold text-center leading-tight text-white"
             style={{
-              color: themeColor,
               fontFamily: template?.designJson.fonts.heading,
             }}
           >
