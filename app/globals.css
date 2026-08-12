@@ -12,10 +12,10 @@
   --popover-foreground: oklch(0.1884 0.0128 248.5103);
   --primary: oklch(0.6723 0.1606 244.9955);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.1884 0.0128 248.5103);
-  --secondary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.962 0.0035 219.5);
+  --secondary-foreground: oklch(0.1884 0.0128 248.5103);
   --muted: oklch(0.9222 0.0013 286.3737);
-  --muted-foreground: oklch(0.1884 0.0128 248.5103);
+  --muted-foreground: oklch(0.552 0.0078 247.9);
   --accent: oklch(0.9392 0.0166 250.8453);
   --accent-foreground: oklch(0.6723 0.1606 244.9955);
   --destructive: oklch(0.6188 0.2376 25.7658);
@@ -41,24 +41,24 @@
   --font-mono: Menlo, monospace;
   --radius: 1.3rem;
   --shadow-x: 0px;
-  --shadow-y: 2px;
-  --shadow-blur: 0px;
+  --shadow-y: 4px;
+  --shadow-blur: 12px;
   --shadow-spread: 0px;
-  --shadow-opacity: 0;
+  --shadow-opacity: 0.12;
   --shadow-color: rgba(29, 161, 242, 0.15);
-  --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-sm: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-md: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-lg: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
+  --shadow-2xs: 0px 1px 2px 0px hsl(202.8169 89.1213% 53.1373% / 0.08);
+  --shadow-xs: 0px 1px 3px 0px hsl(202.8169 89.1213% 53.1373% / 0.1);
+  --shadow-sm: 0px 1px 2px 0px hsl(202.8169 89.1213% 53.1373% / 0.08),
+    0px 1px 3px -1px hsl(202.8169 89.1213% 53.1373% / 0.1);
+  --shadow: 0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0.08),
+    0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0.12);
+  --shadow-md: 0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0.1),
+    0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0.08);
+  --shadow-lg: 0px 10px 15px -3px hsl(202.8169 89.1213% 53.1373% / 0.1),
+    0px 4px 6px -2px hsl(202.8169 89.1213% 53.1373% / 0.08);
+  --shadow-xl: 0px 20px 25px -5px hsl(202.8169 89.1213% 53.1373% / 0.1),
+    0px 10px 10px -5px hsl(202.8169 89.1213% 53.1373% / 0.08);
+  --shadow-2xl: 0px 25px 50px -12px hsl(202.8169 89.1213% 53.1373% / 0.25);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 }
@@ -101,24 +101,24 @@
   --font-mono: Menlo, monospace;
   --radius: 1.3rem;
   --shadow-x: 0px;
-  --shadow-y: 2px;
-  --shadow-blur: 0px;
+  --shadow-y: 4px;
+  --shadow-blur: 12px;
   --shadow-spread: 0px;
-  --shadow-opacity: 0;
-  --shadow-color: rgba(29, 161, 242, 0.25);
-  --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-sm: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-md: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-lg: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
+  --shadow-opacity: 0.12;
+  --shadow-color: rgba(29, 161, 242, 0.15);
+  --shadow-2xs: 0px 1px 2px 0px hsl(202.8169 89.1213% 53.1373% / 0.08);
+  --shadow-xs: 0px 1px 3px 0px hsl(202.8169 89.1213% 53.1373% / 0.1);
+  --shadow-sm: 0px 1px 2px 0px hsl(202.8169 89.1213% 53.1373% / 0.08),
+    0px 1px 3px -1px hsl(202.8169 89.1213% 53.1373% / 0.1);
+  --shadow: 0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0.08),
+    0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0.12);
+  --shadow-md: 0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0.1),
+    0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0.08);
+  --shadow-lg: 0px 10px 15px -3px hsl(202.8169 89.1213% 53.1373% / 0.1),
+    0px 4px 6px -2px hsl(202.8169 89.1213% 53.1373% / 0.08);
+  --shadow-xl: 0px 20px 25px -5px hsl(202.8169 89.1213% 53.1373% / 0.1),
+    0px 10px 10px -5px hsl(202.8169 89.1213% 53.1373% / 0.08);
+  --shadow-2xl: 0px 25px 50px -12px hsl(202.8169 89.1213% 53.1373% / 0.25);
 }
 
 @theme inline {
@@ -214,6 +214,40 @@
   }
 }
 
+/* Glassmorphism utilities for resume templates toggle */
+.glass-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.glass-card-hover:hover {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px) saturate(200%);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.dark .glass-card {
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Resume A4 aspect - fixed from invalid aspect-210/297 */
+.resume-a4 {
+  width: 210mm;
+  min-height: 297mm;
+  aspect-ratio: 210 / 297;
+  background: white;
+}
+
+.resume-a4-preview {
+  width: min(100%, 794px);
+  min-height: 1123px;
+}
+
 @media print {
   @page {
     size: A4;
@@ -222,5 +256,11 @@
   body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  .glass-card {
+    background: white !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: 1px solid #e2e8f0 !important;
   }
 }

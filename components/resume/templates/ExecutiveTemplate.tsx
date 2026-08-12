@@ -81,7 +81,7 @@ export function ExecutiveTemplate({
                     style={{ color: themeColor }}
                   />
                   <a
-                    href={`tel:${data.personalInfo.email}`}
+                    href={`mailto:${data.personalInfo.email}`}
                     className="hover:underline text-sm break-all"
                   >
                     {data.personalInfo.email}
@@ -133,7 +133,13 @@ export function ExecutiveTemplate({
                     style={{ color: themeColor }}
                   />
                   <a
-                    href={`tel:${data.personalInfo.linkedin}`}
+                    href={
+                      data.personalInfo.linkedin.startsWith("http")
+                        ? data.personalInfo.linkedin
+                        : `https://${data.personalInfo.linkedin}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="hover:underline text-sm"
                   >
                     {data.personalInfo.linkedin.replace(

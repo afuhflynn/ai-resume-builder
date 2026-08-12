@@ -54,9 +54,12 @@ const createModernStyles = (themeColor: string) =>
     contactRow: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: 12,
       fontSize: 9,
       color: "#475569",
+    },
+    contactRowItem: {
+      marginRight: 12,
+      marginBottom: 2,
     },
     sectionTitle: {
       fontSize: 12,
@@ -76,7 +79,9 @@ const createModernStyles = (themeColor: string) =>
     },
     mainContainer: {
       flexDirection: "row",
-      gap: 20,
+    },
+    mainContainerGap: {
+      width: 20,
     },
     leftColumn: {
       flex: 2,
@@ -161,7 +166,6 @@ const createProfessionalStyles = (themeColor: string) =>
     },
     contactRow: {
       flexDirection: "row",
-      gap: 15,
       fontSize: 9,
       color: "#475569",
     },
@@ -246,7 +250,6 @@ const createMinimalistStyles = (themeColor: string) =>
     },
     contactRow: {
       flexDirection: "row",
-      gap: 12,
       fontSize: 9,
       color: "#64748b",
     },
@@ -522,13 +525,11 @@ const createGlassStyles = (themeColor: string) =>
     },
     contactRow: {
       flexDirection: "row",
-      gap: 15,
       fontSize: 9,
       color: "#64748b",
     },
     mainGrid: {
       flexDirection: "row",
-      gap: 20,
     },
     mainCol: {
       flex: 2,
@@ -607,7 +608,6 @@ const createTechnicalStyles = (themeColor: string) =>
     },
     contactRow: {
       flexDirection: "row",
-      gap: 15,
       fontSize: 9,
       fontFamily: "Courier",
       color: "#475569",
@@ -689,7 +689,6 @@ const createAcademicStyles = (themeColor: string) =>
     contactRow: {
       flexDirection: "row",
       justifyContent: "center",
-      gap: 15,
       fontSize: 9,
       color: "#475569",
     },
@@ -928,7 +927,7 @@ export const ResumePDF = ({ resume }: { resume: ResumeWithTemplate }) => {
             )}
 
             <Text style={creativeStyles.sidebarTitle}>Skills</Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", }}>
               {(resume.skills as any[])?.map((skill, i) => (
                 <Text key={i} style={creativeStyles.skillItem}>
                   {typeof skill === "string" ? skill : skill.name}
@@ -1035,7 +1034,7 @@ export const ResumePDF = ({ resume }: { resume: ResumeWithTemplate }) => {
                 <View style={glassStyles.card}>
                   <Text style={glassStyles.sectionTitle}>Skills</Text>
                   <View
-                    style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}
+                    style={{ flexDirection: "row", flexWrap: "wrap", }}
                   >
                     {(resume.skills as any[])?.map((skill, i) => (
                       <Text key={i} style={glassStyles.skillBadge}>
@@ -1328,11 +1327,47 @@ export const ResumePDF = ({ resume }: { resume: ResumeWithTemplate }) => {
   );
 };
 
-// Generate PDF buffer
+// Generate PDF buffer – use toBuffer for Node stability (was toBlob fragile)
+// Added error handling and data sanitization for real-world robustness
 export async function generateResumePDF(
   resume: ResumeWithTemplate
 ): Promise<Buffer> {
-  const blob = await pdf(<ResumePDF resume={resume} />).toBlob();
-  const arrayBuffer = await blob.arrayBuffer();
-  return Buffer.from(arrayBuffer);
+  try {
+    // Sanitize potentially undefined arrays to avoid crashes
+    const safeResume = {
+      ...resume,
+      experiences: Array.isArray(resume.experiences) ? resume.experiences : [],
+      educations: Array.isArray(resume.educations) ? resume.educations : [],
+      skills: Array.isArray(resume.skills) ? resume.skills : [],
+      projects: Array.isArray(resume.projects) ? resume.projects : [],
+      fullName: resume.fullName || "Your Name",
+      jobTitle: resume.jobTitle || "",
+      email: resume.email || "",
+      phone: resume.phone || "",
+      location: resume.location || "",
+      professionalSummary: resume.professionalSummary || "",
+    } as ResumeWithTemplate;
+
+    // @react-pdf/renderer toBuffer is more stable in Node than toBlob
+    const buffer = await pdf(<ResumePDF resume={safeResume} />).toBuffer();
+    // pdf().toBuffer() can return Buffer or Uint8Array depending on version
+    return Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer as any);
+  } catch (err) {
+    console.error("generateResumePDF failed:", err);
+    // Fallback minimal PDF to avoid 500 – still returns something
+    const fallbackResume = {
+      ...resume,
+      experiences: [],
+      educations: [],
+      skills: [],
+      projects: [],
+    } as ResumeWithTemplate;
+    try {
+      const buf = await pdf(<ResumePDF resume={fallbackResume} />).toBuffer();
+      return Buffer.isBuffer(buf) ? buf : Buffer.from(buf as any);
+    } catch (e2) {
+      console.error("Fallback PDF also failed:", e2);
+      throw err;
+    }
+  }
 }

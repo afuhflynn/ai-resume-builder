@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useBetterAuth } from "@/providers/BetterAuthProvider";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -22,12 +20,9 @@ import {
 } from "lucide-react";
 import { CreditDisplay } from "@/components/dashboard/CreditDisplay";
 import { formatDistanceToNow } from "date-fns";
-import { toast } from "sonner";
 import { DashboardResumesLoading } from "@/components/loading/dashboard-resumes-loading";
 import { useResumes } from "@/hooks";
 import { useSession } from "@/lib/auth-client";
-import { useQueryStates } from "nuqs";
-import { searchParamsSchema } from "@/nuqs";
 
 interface Resume {
   id: string;
@@ -38,9 +33,9 @@ interface Resume {
 
 export default function DashboardPage() {
   const { data: session } = useSession();
-  const [params, setParams] = useQueryStates(searchParamsSchema);
 
-  const page = Number(params.page);
+  // Dashboard uses fixed first page to avoid pollution from /resumes pagination query state
+  const page = 1;
   const limit = 3;
 
   const { data, isPending: isLoading } = useResumes(page, limit);
@@ -131,7 +126,7 @@ export default function DashboardPage() {
                           {resume.completeness}%
                         </span>
                       </div>
-                      <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
+                      <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
                         <div
                           className="h-full bg-primary transition-all duration-500"
                           style={{ width: `${resume.completeness}%` }}

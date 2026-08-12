@@ -34,14 +34,15 @@ export async function GET(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Generate PDF
+    // Generate PDF with same hardening as download
     const pdfBuffer = await generateResumePDF(resume);
 
     return new NextResponse(new Uint8Array(pdfBuffer), {
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": "inline", // Display in browser
-        "Cache-Control": "private, max-age=3600", // Cache for 1 hour
+        "Cache-Control": "private, max-age=3600",
+        "Content-Length": String(pdfBuffer.length),
       },
     });
   } catch (error) {

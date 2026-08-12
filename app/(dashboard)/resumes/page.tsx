@@ -158,27 +158,22 @@ export default function ResumesPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex-1">
-                <div className="aspect-210/297 w-full bg-muted rounded-md flex items-center justify-center mb-4 border overflow-hidden relative">
+                <div className="aspect-[210/297] w-full bg-muted rounded-md flex items-center justify-center mb-4 border overflow-hidden relative resume-a4-preview">
                   {resume.thumbnailUrl && resume.thumbnailUrl.trim() !== "" ? (
                     <Image
-                      src={
-                        resume.thumbnailUrl.startsWith("/templates/")
-                          ? "/place-holder.png"
-                          : resume.thumbnailUrl
-                      }
+                      src={resume.thumbnailUrl}
                       alt={resume.title}
                       height={377}
                       width={266}
-                      className="h-full w-full object-cover hover:scale-110 duration-500 transition-all"
-                      unoptimized
+                      className="h-full w-full object-cover object-top hover:scale-[1.02] duration-500 transition-transform"
+                      unoptimized={resume.thumbnailUrl.endsWith(".svg")}
                       onError={(e) => {
-                        // Fallback if image fails to load
                         (e.target as HTMLImageElement).src = "/place-holder.png";
                       }}
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-slate-50 to-slate-100 flex flex-col items-center justify-center p-4">
-                      <div className="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center mb-2">
+                    <div className="w-full h-full bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 flex flex-col items-center justify-center p-4">
+                      <div className="w-12 h-12 rounded-full bg-white dark:bg-slate-700 shadow-sm flex items-center justify-center mb-2">
                         <FileText className="h-6 w-6 text-primary/50" />
                       </div>
                       <span className="text-xs font-medium text-muted-foreground text-center">
@@ -193,7 +188,7 @@ export default function ResumesPage() {
                     <span className="text-muted-foreground">Completeness</span>
                     <span className="font-medium">{resume.completeness}%</span>
                   </div>
-                  <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
+                  <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
                     <div
                       className="h-full bg-primary transition-all duration-500"
                       style={{ width: `${resume.completeness}%` }}

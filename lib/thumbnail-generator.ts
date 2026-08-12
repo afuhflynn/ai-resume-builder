@@ -212,12 +212,13 @@ function generateResumeHTML(resume: ResumeWithTemplate): string {
 export async function generateHighQualityThumbnail(
   resume: ResumeWithTemplate
 ): Promise<Buffer> {
-  // Skip Puppeteer in dev by default unless explicitly enabled - avoids Chrome missing error
+  // Improved: try Puppeteer unless explicitly disabled.
+  // Previously required ENABLE_PUPPETEER=true in dev which forced placeholder.
+  // Now we attempt launch and fallback only on error, with helpful logging.
   const disablePuppeteer = process.env.DISABLE_PUPPETEER === 'true';
-  const enablePuppeteer = process.env.ENABLE_PUPPETEER === 'true';
-  const isDev = process.env.NODE_ENV !== 'production';
 
-  if (disablePuppeteer || (isDev && !enablePuppeteer)) {
+  if (disablePuppeteer) {
+    console.info("Puppeteer disabled via DISABLE_PUPPETEER, using SVG fallback");
     return generateFallbackThumbnail(resume);
   }
 
@@ -261,10 +262,8 @@ export async function generateHighQualityThumbnail(
         await browser.close();
       } catch {}
     }
-    // Silent fallback in dev, log only in production or if explicitly enabled
-    if (process.env.NODE_ENV === 'production' || process.env.ENABLE_PUPPETEER === 'true') {
-      console.warn("Puppeteer thumbnail failed, using SVG fallback:", error);
-    }
+    // Log warning in all envs to help debugging – previously silent in dev
+    console.warn("Puppeteer thumbnail failed, using SVG fallback. Hint: run `pnpm exec puppeteer browsers install chrome` or set ENABLE_PUPPETEER=true:", error instanceof Error ? error.message : error);
     // Fallback to simple SVG
     return generateFallbackThumbnail(resume);
   }

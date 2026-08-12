@@ -16,12 +16,17 @@ export class FileUploadService {
       }
       return this.baseUploadPath;
     } catch (err) {
-      console.warn("Failed to create public/uploads, falling back to tmp:", err);
+      console.warn("Failed to create public/uploads, attempting fallback and ensuring public path exists:", err);
+      // Try to ensure fallback but still keep public path as primary for URL consistency
+      // Create fallback for resilience but return base path so URL /uploads/ still serves if file exists via API fallback route
       try {
         if (!existsSync(this.fallbackPath)) {
           await mkdir(this.fallbackPath, { recursive: true });
         }
-        this.baseUploadPath = this.fallbackPath;
+        // If public failed, switch base to fallback but publicPath URL will be served via /api/uploads fallback
+        if (!existsSync(this.baseUploadPath)) {
+          this.baseUploadPath = this.fallbackPath;
+        }
         return this.baseUploadPath;
       } catch (fallbackErr) {
         console.error("Failed to create fallback upload dir:", fallbackErr);

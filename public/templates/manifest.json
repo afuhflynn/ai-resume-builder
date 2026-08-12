@@ -1,0 +1,74 @@
+[
+  {
+    "id": "modern",
+    "name": "modern",
+    "thumbnail": "/templates/modern.png",
+    "color": "#334155"
+  },
+  {
+    "id": "professional",
+    "name": "professional",
+    "thumbnail": "/templates/professional.png",
+    "color": "#1e3a5f"
+  },
+  {
+    "id": "executive",
+    "name": "executive",
+    "thumbnail": "/templates/executive.png",
+    "color": "#4A90E2"
+  },
+  {
+    "id": "creative",
+    "name": "creative",
+    "thumbnail": "/templates/creative.png",
+    "color": "#db2777"
+  },
+  {
+    "id": "minimalist",
+    "name": "minimalist",
+    "thumbnail": "/templates/minimalist.png",
+    "color": "#0f172a"
+  },
+  {
+    "id": "glass",
+    "name": "glass",
+    "thumbnail": "/templates/glass.png",
+    "color": "#6366f1"
+  },
+  {
+    "id": "technical",
+    "name": "technical",
+    "thumbnail": "/templates/technical.png",
+    "color": "#0f172a"
+  },
+  {
+    "id": "academic",
+    "name": "academic",
+    "thumbnail": "/templates/academic.png",
+    "color": "#1e293b"
+  },
+  {
+    "id": "unesco",
+    "name": "unesco",
+    "thumbnail": "/templates/unesco.png",
+    "color": "#1e3a5f"
+  },
+  {
+    "id": "timeline",
+    "name": "timeline",
+    "thumbnail": "/templates/timeline.png",
+    "color": "#2563eb"
+  },
+  {
+    "id": "infographic",
+    "name": "infographic",
+    "thumbnail": "/templates/infographic.png",
+    "color": "#7c3aed"
+  },
+  {
+    "id": "ats-scannable",
+    "name": "ats-scannable",
+    "thumbnail": "/templates/ats-scannable.png",
+    "color": "#000000"
+  }
+]
