@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { Resume } from "@prisma/client";
 import { toast } from "sonner";
 import { calculateCompleteness } from "@/lib/resume-completeness";
+import { trackResumeAction } from "@/lib/analytics";
 
 const defaultResumeData: ResumeData = {
   templateId: "modern",
@@ -570,6 +571,10 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
       document.body.removeChild(a);
 
       toast.success("Resume downloaded successfully!", { id: "download" });
+      trackResumeAction({
+        name: "resume_pdf_downloaded",
+        props: { resumeId: id },
+      });
     } catch (error) {
       console.error("Error downloading PDF:", error);
       toast.error("Failed to download PDF", { id: "download" });

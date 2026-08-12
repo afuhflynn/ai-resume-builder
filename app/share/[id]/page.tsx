@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Download, Eye, Share2, ArrowLeft } from "lucide-react";
+import { trackServerEvent } from "@/lib/analytics-server";
 
 export default async function PublicSharePage({ params }: { params: Promise<{ id: string }> }) {
   // Opt into dynamic rendering (per-request view tracking) – Next 16 cacheComponents
@@ -29,6 +30,12 @@ export default async function PublicSharePage({ params }: { params: Promise<{ id
   } catch (e) {
     console.warn("Failed to increment viewCount:", e);
   }
+
+  // Track public resume view (server-side, respects POSTHOG_API_KEY)
+  trackServerEvent(resume.userId || "anonymous", "resume_viewed_public", {
+    resumeId: id,
+    templateId: resume.templateId,
+  });
 
   // Generate HTML for WYSIWYG display – same source as PDF
   const html = generateResumeHTMLFull(resume as any, resume.templateId, (resume as any).designConfig);

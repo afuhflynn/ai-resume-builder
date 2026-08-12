@@ -511,10 +511,10 @@ pnpm add @sentry/nextjs
 [] ATS Analysis (select from existing ones or upload a resume) (This has to take note of a job scenario either filled in by the user or from already created job templates in the db or some data file in the apps codebase.)
 
 [] Make the templates tab active and work in the resume builder
-[] Ensure that resume templates are stored in the db and each resume data from the db is taken to form a resume based on the template id and the appropriate resume image is generated to display on the general resume page.
-[] Add all resume templates to the database.
+- [x] Ensure that resume templates are stored in the db and each resume data from the db is taken to form a resume based on the template id and the appropriate resume image is generated to display on the general resume page.
+- [x] Add all resume templates to the database. (12 templates seeded: modern, professional, executive, creative, minimalist, glass, technical, academic, unesco, timeline, infographic, ats-scannable with full designJson + real thumbnails)
 [] Ensure there is a default color for all resumes created.
-[] And there is also a default resume template id for all resumes all from the ones stored in the db.
+- [x] And there is also a default resume template id for all resumes all from the ones stored in the db.
 [] Also make sure that
 
 [] Fix error: `Resume import error: Error: Setting up fake worker failed: "Cannot find module '/home/tembeng/Documents/new_projects/ai-resume-builder/.next/dev/server/chunks/pdf.worker.mjs' imported from /home/tembeng/Documents/new_projects/ai-resume-builder/.next/dev/server/chunks/32f72_pdfjs-dist_legacy_build_pdf_mjs_a1dfb4aa._.js".

@@ -32,6 +32,7 @@ import { searchParamsSchema } from "@/nuqs";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { calculateCompleteness } from "@/lib/resume-completeness";
+import { trackResumeAction } from "@/lib/analytics";
 import { useResumeStore } from "@/lib/store/resume-store";
 import { useResume, useUpdateResume, useTemplates } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
@@ -149,6 +150,14 @@ export function ResumeBuilder({ id }: { id: string }) {
     updateResumeMutation.mutate(payload, {
       onSuccess: () => {
         toast.success("Resume saved successfully!");
+        trackResumeAction({
+          name: "resume_saved",
+          props: {
+            resumeId: id,
+            templateId: resumeData.templateId,
+            completeness: calculateCompleteness(resumeData),
+          },
+        });
       },
       onError: (error) => {
         toast.error("Failed to save resume", {
@@ -162,6 +171,11 @@ export function ResumeBuilder({ id }: { id: string }) {
   const handleTemplateChange = (templateId: string) => {
     // Update local state immediately
     updateTemplate(templateId as TemplateId);
+
+    trackResumeAction({
+      name: "template_selected",
+      props: { templateId, resumeId: id },
+    });
 
     // Optimistically update cache
     queryClient.setQueryData(["resume", id], (old: any) => ({

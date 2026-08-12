@@ -89,6 +89,26 @@ describe("getTemplateSlug", () => {
     expect(getTemplateSlug("cm123", "UNESCO Professional")).toBe("unesco");
   });
 
+  it("maps all 12 seeded template names to their slugs", () => {
+    const seeded = [
+      ["Modern", "modern"],
+      ["Professional", "professional"],
+      ["Executive", "executive"],
+      ["Creative", "creative"],
+      ["Minimalist", "minimalist"],
+      ["Glass", "glass"],
+      ["Technical", "technical"],
+      ["Academic", "academic"],
+      ["UNESCO", "unesco"],
+      ["Timeline", "timeline"],
+      ["Infographic", "infographic"],
+      ["ATS Scannable", "ats-scannable"],
+    ];
+    for (const [name, slug] of seeded) {
+      expect(getTemplateSlug("cm123", name)).toBe(slug);
+    }
+  });
+
   it("is case-insensitive", () => {
     expect(getTemplateSlug("ATS-SCannable")).toBe("ats-scannable");
     expect(getTemplateSlug("Creative")).toBe("creative");
