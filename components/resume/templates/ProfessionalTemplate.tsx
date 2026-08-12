@@ -135,7 +135,25 @@ export function ProfessionalTemplate({
             </div>
           </section>
         )}
-        {/* Projects */}
+        {projects && projects.length > 0 && (
+          <section>
+            <h2
+              className="text-sm font-bold uppercase tracking-widest mb-3 border-b pb-1"
+              style={{ color: themeColor, borderColor: `${themeColor}40` }}
+            >
+              Projects
+            </h2>
+            <div className="flex flex-col gap-3">
+              {projects.map((p: any) => (
+                <div key={p.id}>
+                  <h3 className="font-bold text-sm">{p.name}</h3>
+                  <p className="text-sm text-slate-700 leading-relaxed">{p.description}</p>
+                  {p.technologies?.length ? <p className="text-xs text-slate-500 mt-1">{p.technologies.join(", ")}</p> : null}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Education */}
         {education.length > 0 && (
