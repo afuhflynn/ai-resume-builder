@@ -5,12 +5,13 @@ import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
 
 export async function GET(req: NextRequest) {
+  const sessionHeaders = await headers();
   try {
     const session = await auth.api.getSession({
-      headers: await headers(),
+      headers: sessionHeaders,
     });
 
-    if (!isAdmin(session?.session)) {
+    if (!(await isAdmin(session?.session))) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 

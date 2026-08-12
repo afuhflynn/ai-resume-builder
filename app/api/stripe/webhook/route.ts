@@ -6,7 +6,7 @@ import { PostHog } from "posthog-node";
 import { sendPaymentReceipt } from "@/lib/email/sender";
 
 // Initialize PostHog client for server-side
-const posthogClient = new PostHog(process.env.POSTHOG_API_KEY as string, {
+const posthogClient = new PostHog(process.env.POSTHOG_API_KEY || "dummy-posthog-key", {
   host: process.env.POSTHOG_HOST || "https://app.posthog.com",
 });
 
@@ -67,9 +67,9 @@ export async function POST(req: NextRequest) {
           });
 
           // Retrieve subscription details from Stripe to get accurate period end
-          const stripeSubscription = await stripe.subscriptions.retrieve(
+          const stripeSubscription = (await stripe.subscriptions.retrieve(
             subscriptionId
-          );
+          )) as any;
 
           // Upsert subscription
           await prisma.subscription.upsert({
@@ -122,7 +122,7 @@ export async function POST(req: NextRequest) {
         break;
 
       case "customer.subscription.updated":
-        const updatedSubscription = event.data.object as Stripe.Subscription;
+        const updatedSubscription = event.data.object as any;
 
         await prisma.subscription.update({
           where: { stripeSubscriptionId: updatedSubscription.id },
@@ -186,7 +186,7 @@ export async function POST(req: NextRequest) {
         break;
 
       case "invoice.payment_failed":
-        const invoice = event.data.object as Stripe.Invoice;
+        const invoice = event.data.object as any;
         // Fetch the user associated with the invoice for tracking
         const userForPaymentFailure = await prisma.user.findFirst({
           where: { stripeCustomerId: invoice.customer as string },

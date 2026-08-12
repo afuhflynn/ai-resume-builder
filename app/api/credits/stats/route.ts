@@ -4,9 +4,10 @@ import { getCreditStats } from "@/lib/credits";
 import { headers } from "next/headers";
 
 export async function GET(req: NextRequest) {
+  const sessionHeaders = await headers();
   try {
     const session = await auth.api.getSession({
-      headers: await headers(),
+      headers: sessionHeaders,
     });
 
     if (!session) {

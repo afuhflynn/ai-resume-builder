@@ -187,7 +187,8 @@ export function useCreateResume() {
     },
     onSuccess: (data) => {
       toast.success("Resume created successfully");
-      router.push(`/editor/${data?.id}`);
+      const id = (data as any)?.id || (data as any)?.resumeId || (data as any)?.resume?.id;
+      if (id) router.push(`/editor/${id}`);
     },
   });
 }
@@ -197,7 +198,23 @@ export function useImportCreateResume() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["create-resume"],
-    mutationFn: (data: any) => api.resume.importCreate(data),
+    mutationFn: async (payload: any) => {
+      // Support both { data: FormData } wrapper and direct FormData
+      const formData = payload?.data instanceof FormData ? payload.data : payload instanceof FormData ? payload : payload?.data;
+      if (formData instanceof FormData) {
+        const res = await fetch("/api/resumes/import", {
+          method: "POST",
+          body: formData,
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || "Failed to import resume");
+        }
+        return res.json();
+      }
+      // Fallback to api-client for non-FormData
+      return api.resume.importCreate(payload);
+    },
     retry: 1,
     retryDelay: 1000,
     onSettled: () => {
@@ -208,7 +225,8 @@ export function useImportCreateResume() {
     },
     onSuccess: (data) => {
       toast.success("Resume created successfully");
-      router.push(`/editor/${data?.id}`);
+      const id = (data as any)?.id || (data as any)?.resumeId || (data as any)?.resume?.id;
+      if (id) router.push(`/editor/${id}`);
     },
   });
 }
@@ -229,7 +247,9 @@ export function useGenerateResume() {
     },
     onSuccess: (data) => {
       toast.success("Resume created successfully");
-      router.push(`/editor/${data?.id}`);
+      const id = (data as any)?.id || (data as any)?.resumeId || (data as any)?.resume?.id;
+      if (id) router.push(`/editor/${id}`);
+      else toast.error("Resume created but could not navigate");
     },
   });
 }

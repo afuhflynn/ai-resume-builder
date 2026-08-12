@@ -14,23 +14,23 @@ export function CreativeTemplate({
     <div
       className="w-full h-full min-h-[297mm] bg-white text-slate-800 font-sans flex"
       style={{
-        fontFamily: template?.designJson.fonts.body,
-        backgroundColor: template?.designJson.colors.background,
+        fontFamily: template?.designJson?.fonts?.body || "Inter",
+        backgroundColor: template?.designJson?.colors?.background || "#ffffff",
       }}
     >
       {/* Sidebar */}
       <div
         className="w-1/3 text-white p-8 flex flex-col gap-8"
-        style={{ backgroundColor: themeColor }}
+        style={{ backgroundColor: themeColor || "#db2777" }}
       >
         <div className="flex flex-col gap-4">
           <div className="w-32 h-32 rounded-full bg-white/20 mx-auto mb-4 flex items-center justify-center text-4xl font-bold">
-            {personalInfo.fullName.charAt(0)}
+            {(personalInfo?.fullName?.charAt(0) || "U").toUpperCase()}
           </div>
           <h1
             className="text-2xl font-bold text-center leading-tight text-white"
             style={{
-              fontFamily: template?.designJson.fonts.heading,
+              fontFamily: template?.designJson?.fonts?.heading || "Inter",
             }}
           >
             {personalInfo.fullName}

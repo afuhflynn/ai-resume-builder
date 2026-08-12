@@ -34,7 +34,7 @@ export function ResumeEditor() {
   } = useResumeStore();
 
   return (
-    <div className="space-y-6 p-6 h-full overflow-auto">
+    <div className="space-y-6">
       <Accordion
         type="multiple"
         defaultValue={[

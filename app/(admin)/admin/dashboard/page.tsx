@@ -13,22 +13,24 @@ import {
   Percent,
   Link,
   HeartPulse,
+  Loader2,
 } from "lucide-react";
 import { CouponManagement } from "@/components/admin/CouponManagement";
 import { ReferralManagement } from "@/components/admin/ReferralManagement";
 import { SystemHealth } from "@/components/admin/SystemHealth";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard - Resumi",
   description: "Admin panel for managing the Resumi AI Resume Builder SaaS.",
 };
 
-export default async function AdminDashboardPage() {
+async function AdminDashboardContent() {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
 
-  if (!isAdmin(session?.session)) {
+  if (!(await isAdmin(session?.session))) {
     redirect("/login"); // Or to a specific unauthorized page
   }
 
@@ -171,5 +173,19 @@ export default async function AdminDashboardPage() {
         </TabsContent>
       </Tabs>
     </main>
+  );
+}
+
+export default async function AdminDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="h-screen w-full flex items-center justify-center bg-background">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      }
+    >
+      <AdminDashboardContent />
+    </Suspense>
   );
 }

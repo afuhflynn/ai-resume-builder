@@ -288,16 +288,16 @@ model ArcjetEvent {
 model Referral {
   id             String    @id @default(cuid())
   referrerId     String
-  referredId     String
+  referredId     String? // Nullable - pending until someone uses the code
   code           String    @unique
   creditsAwarded Int       @default(0)
   status         String
   createdAt      DateTime  @default(now())
   completedAt    DateTime?
 
-  // Fixed: Correctly map to User using the relationship names
-  referrer User @relation("ReferrerUser", fields: [referrerId], references: [id], onDelete: Cascade)
-  referred User @relation("ReferredUser", fields: [referredId], references: [id], onDelete: Cascade)
+  // Fixed: Correctly map to User using the relationship names, referred optional
+  referrer User  @relation("ReferrerUser", fields: [referrerId], references: [id], onDelete: Cascade)
+  referred User? @relation("ReferredUser", fields: [referredId], references: [id], onDelete: Cascade)
 
   @@index([referrerId])
   @@index([referredId])

@@ -54,7 +54,7 @@ export async function POST(
 
     // Update resume with thumbnail URL
     await prisma.resume.update({
-      where: { id: params.id },
+      where: { id },
       data: { thumbnailUrl: thumbnailPath },
     });
 

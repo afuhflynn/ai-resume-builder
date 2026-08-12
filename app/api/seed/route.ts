@@ -1,14 +1,39 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
+import { headers } from "next/headers";
 
 async function seedDatabase() {
   console.log("🌱 Seeding database...");
 
   try {
-    // Seed Billing Plans
+    // Seed Billing Plans - Free tier first
+    const freePlan = await prisma.billingPlan.upsert({
+      where: { name: "Free" },
+      update: {
+        aiCredits: 5,
+        isActive: true,
+      },
+      create: {
+        name: "Free",
+        stripePriceId: null,
+        priceCents: 0,
+        interval: "month",
+        aiCredits: 5,
+        features: JSON.stringify([
+          "5 AI credits (free trial)",
+          "Basic resume templates",
+          "PDF export",
+        ]),
+        isActive: true,
+      },
+    });
+
     const starterPlan = await prisma.billingPlan.upsert({
       where: { name: "Starter" },
-      update: {},
+      update: {
+        aiCredits: 100,
+        isActive: true,
+      },
       create: {
         name: "Starter",
         stripePriceId: process.env.STRIPE_STARTER_PRICE_ID || null,
@@ -68,12 +93,15 @@ async function seedDatabase() {
       },
     });
 
-    console.log("✅ Billing plans seeded:", { starterPlan, proPlan, teamPlan });
+    console.log("✅ Billing plans seeded:", { freePlan, starterPlan, proPlan, teamPlan });
 
-    // Seed Resume Templates
+    // Seed Resume Templates - use placeholder to avoid 404
     const modernTemplate = await prisma.resumeTemplate.upsert({
       where: { name: "Modern Professional" },
-      update: {},
+      update: {
+        thumbnail: "/place-holder.png",
+        isActive: true,
+      },
       create: {
         name: "Modern Professional",
         description:
@@ -83,7 +111,7 @@ async function seedDatabase() {
           colors: { primary: "#6366f1", secondary: "#8b5cf6" },
           fonts: { heading: "Inter", body: "Open Sans" },
         }),
-        thumbnail: "/templates/modern-professional.png",
+        thumbnail: "/place-holder.png",
         isPremium: false,
         isActive: true,
       },
@@ -91,7 +119,10 @@ async function seedDatabase() {
 
     const executiveTemplate = await prisma.resumeTemplate.upsert({
       where: { name: "Executive" },
-      update: {},
+      update: {
+        thumbnail: "/place-holder.png",
+        isActive: true,
+      },
       create: {
         name: "Executive",
         description: "Sophisticated design for senior-level positions",
@@ -100,7 +131,7 @@ async function seedDatabase() {
           colors: { primary: "#1e293b", secondary: "#475569" },
           fonts: { heading: "Georgia", body: "Times New Roman" },
         }),
-        thumbnail: "/templates/executive.png",
+        thumbnail: "/place-holder.png",
         isPremium: true,
         isActive: true,
       },
@@ -108,7 +139,10 @@ async function seedDatabase() {
 
     const creativeTemplate = await prisma.resumeTemplate.upsert({
       where: { name: "Creative" },
-      update: {},
+      update: {
+        thumbnail: "/place-holder.png",
+        isActive: true,
+      },
       create: {
         name: "Creative",
         description: "Bold and colorful design for creative professionals",
@@ -117,7 +151,7 @@ async function seedDatabase() {
           colors: { primary: "#ec4899", secondary: "#f59e0b" },
           fonts: { heading: "Poppins", body: "Roboto" },
         }),
-        thumbnail: "/templates/creative.png",
+        thumbnail: "/place-holder.png",
         isPremium: true,
         isActive: true,
       },
@@ -160,5 +194,6 @@ async function seedDatabase() {
 }
 
 export async function GET() {
+  await headers();
   return seedDatabase();
 }

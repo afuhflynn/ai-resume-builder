@@ -56,21 +56,9 @@ export async function POST(req: Request) {
       data: {
         code: newCode,
         referrerId: session.user.id,
-        // The referredId is left empty until someone signs up with this code.
-        // We need a placeholder that matches the type. Since the relation is optional or might not exist at creation,
-        // and the field itself expects a string, we cannot leave it null unless the schema allows it.
-        // Let's assume the schema requires a value and it will be updated later.
-        // A better schema design might be to have this field be nullable.
-        // For now, we will add a placeholder, but this is a point of potential refactoring.
-        // Let's re-check the schema. 'referredId' is a String, not nullable.
-        // This is a flaw in the schema design. For now, I'll add a dummy value.
-        // A proper fix would be to make `referredId` nullable in `schema.prisma`.
-        // Let's create it without referredId and see if Prisma handles the relation correctly.
-        // The schema has `referredId String`, so it must be provided.
-        // Let's use a placeholder.
-        referredId: "pending",
+        referredId: null, // Null until someone uses the code - schema now nullable
         status: "active",
-        creditsAwarded: 50, // Example: 50 credits per successful referral
+        creditsAwarded: 50,
       },
     });
 

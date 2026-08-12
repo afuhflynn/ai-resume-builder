@@ -237,7 +237,7 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
     set({ isSaving: true });
     try {
       const endpoint = id === "new" ? "/api/resumes" : `/api/resumes/${id}`;
-      const method = id === "new" ? "POST" : "PATCH";
+      const method = id === "new" ? "POST" : "PUT";
 
       const calculateCompleteness = (data: ResumeData) => {
         let score = 0;

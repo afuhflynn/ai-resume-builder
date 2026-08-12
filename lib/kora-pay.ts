@@ -5,20 +5,46 @@ import {
   type KorapayResponse,
 } from "@gray-adeyi/korapay-sdk";
 
-// Assumes your KORAPAY_PUBLIC_KEY, KORAPAY_SECRET_KEY
-// & KORAPAY_ENCRYPTION_KEY is set in your environmental
-// variables. They can be passed in explicitly on the
-// instantiation which overrides the values set in the environmental
-// variables.
-const client = new KorapayClient();
+// KoraPay client abstraction - keys from env KORAPAY_PUBLIC_KEY, KORAPAY_SECRET_KEY, KORAPAY_ENCRYPTION_KEY
+// Instantiate lazily to avoid side effects on import
 
-const response: KorapayResponse = await client.getBalances();
+let _client: KorapayClient | null = null;
 
-const payload: ChargeViaBankTransferPayload = {
-  reference: "qwerty",
-  customer: { email: "johndoe@example.com" },
-  amount: 1_000_000,
-  currency: Currency.NGN,
-  narration: "test charge",
-};
-client.chargeViaBankTransfer(payload).then(console.log);
+function getKoraClient(): KorapayClient {
+  if (!_client) {
+    _client = new KorapayClient();
+  }
+  return _client;
+}
+
+export async function getKoraBalances(): Promise<KorapayResponse<any>> {
+  const client = getKoraClient();
+  return await client.getBalances();
+}
+
+export async function chargeKoraBankTransfer(
+  payload: ChargeViaBankTransferPayload
+): Promise<KorapayResponse<any>> {
+  const client = getKoraClient();
+  return await client.chargeViaBankTransfer(payload);
+}
+
+export async function initializeKoraPayment(params: {
+  reference: string;
+  email: string;
+  amount: number;
+  currency?: Currency;
+  narration?: string;
+}) {
+  const payload: ChargeViaBankTransferPayload = {
+    reference: params.reference,
+    customer: { email: params.email },
+    amount: params.amount,
+    currency: params.currency || Currency.NGN,
+    narration: params.narration || "Resumi payment",
+  };
+  return chargeKoraBankTransfer(payload);
+}
+
+export { Currency };
+export type { ChargeViaBankTransferPayload };

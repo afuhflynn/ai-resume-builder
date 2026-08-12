@@ -8,6 +8,8 @@ export const AI_CREDIT_COSTS = {
   ATS_OPTIMIZATION: 25,
 } as const;
 
+export const FREE_TIER_CREDITS = 5;
+
 export async function getUserCredits(userId: string): Promise<number> {
   const subscription = await prisma.subscription.findUnique({
     where: { userId },
@@ -15,7 +17,15 @@ export async function getUserCredits(userId: string): Promise<number> {
   });
 
   if (!subscription) {
-    return 0; // Free tier has 0 credits
+    // Free tier: check if user has used any credits via AIUsage without subscription
+    // For new users, give FREE_TIER_CREDITS trial credits
+    const used = await prisma.aIUsage.aggregate({
+      where: { userId },
+      _sum: { creditsUsed: true },
+    });
+    const totalUsed = used._sum.creditsUsed || 0;
+    const remaining = FREE_TIER_CREDITS - totalUsed;
+    return Math.max(0, remaining);
   }
 
   // Unlimited credits for Pro/Team plans
@@ -122,10 +132,16 @@ export async function getCreditStats(userId: string) {
   });
 
   if (!subscription) {
+    const usedAgg = await prisma.aIUsage.aggregate({
+      where: { userId },
+      _sum: { creditsUsed: true },
+    });
+    const used = usedAgg._sum.creditsUsed || 0;
+    const remaining = Math.max(0, FREE_TIER_CREDITS - used);
     return {
-      total: 0,
-      used: 0,
-      remaining: 0,
+      total: FREE_TIER_CREDITS,
+      used,
+      remaining,
       unlimited: false,
     };
   }

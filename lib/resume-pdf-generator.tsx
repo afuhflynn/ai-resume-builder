@@ -739,9 +739,17 @@ const createAcademicStyles = (themeColor: string) =>
 
 export const ResumePDF = ({ resume }: { resume: ResumeWithTemplate }) => {
   const themeColor = resume.colorTheme || "#2563eb";
+  const templateName = (resume.template?.name || "modern").toLowerCase();
   const templateId = (
-    resume.templateId || "modern"
-  ).toLowerCase() as keyof typeof stylesMap;
+    templateName.includes("executive") ? "executive" :
+    templateName.includes("creative") ? "creative" :
+    templateName.includes("professional") ? "professional" :
+    templateName.includes("minimalist") ? "minimalist" :
+    templateName.includes("glass") ? "glass" :
+    templateName.includes("technical") ? "technical" :
+    templateName.includes("academic") ? "academic" :
+    "modern"
+  ) as keyof typeof stylesMap;
 
   // Helper to get styles
   const getStyles = () => {

@@ -155,7 +155,7 @@ export function Footer() {
         </div>
 
         <div className="border-t pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} Resumi. All rights reserved.</p>
+          <p>© 2026 Resumi. All rights reserved.</p>
           <p>Made with ❤️ for job seekers everywhere.</p>
         </div>
       </div>

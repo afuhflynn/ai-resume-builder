@@ -159,16 +159,34 @@ export default function ResumesPage() {
               </CardHeader>
               <CardContent className="flex-1">
                 <div className="aspect-210/297 w-full bg-muted rounded-md flex items-center justify-center mb-4 border overflow-hidden relative">
-                  <Image
-                    src={resume.thumbnailUrl!}
-                    alt={resume.title}
-                    height={377.02}
-                    width={266}
-                    className="h-full w-full object-cover hover:scale-110 duration-500 transition-all"
-                  />
-                  {/* <div className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-muted/50 to-muted hover:scale-3d">
-                    <FileText className="h-12 w-12 text-muted-foreground/30" />
-                  </div> */}
+                  {resume.thumbnailUrl && resume.thumbnailUrl.trim() !== "" ? (
+                    <Image
+                      src={
+                        resume.thumbnailUrl.startsWith("/templates/")
+                          ? "/place-holder.png"
+                          : resume.thumbnailUrl
+                      }
+                      alt={resume.title}
+                      height={377}
+                      width={266}
+                      className="h-full w-full object-cover hover:scale-110 duration-500 transition-all"
+                      unoptimized
+                      onError={(e) => {
+                        // Fallback if image fails to load
+                        (e.target as HTMLImageElement).src = "/place-holder.png";
+                      }}
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-slate-50 to-slate-100 flex flex-col items-center justify-center p-4">
+                      <div className="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center mb-2">
+                        <FileText className="h-6 w-6 text-primary/50" />
+                      </div>
+                      <span className="text-xs font-medium text-muted-foreground text-center">
+                        {resume.title}
+                      </span>
+                      <div className="mt-2 w-12 h-1 bg-primary/20 rounded-full" />
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">

@@ -19,17 +19,19 @@ interface ExecutiveTemplateProps {
 
 export function ExecutiveTemplate({
   data,
-  themeColor = "#4A90E2",
+  themeColor: propThemeColor = "#4A90E2",
   template,
 }: ExecutiveTemplateProps) {
+  const effectiveTheme = data.themeColor || propThemeColor || "#4A90E2";
+  const themeColor = effectiveTheme;
   const sidebarBg = `${themeColor}15`; // 15% opacity
 
   return (
     <div
       className="w-full h-full bg-white text-gray-900 font-sans"
       style={{
-        fontFamily: template?.designJson.fonts.body,
-        backgroundColor: template?.designJson.colors.background,
+        fontFamily: template?.designJson?.fonts?.body || "Inter",
+        backgroundColor: template?.designJson?.colors?.background || "#ffffff",
       }}
     >
       <div className="flex min-h-screen">
@@ -41,8 +43,8 @@ export function ExecutiveTemplate({
           {/* Profile Photo */}
           <div className="flex justify-center mb-6">
             <div className="w-40 h-40 rounded-full bg-white p-1 shadow-lg">
-              <div className="w-full h-full rounded-full bg-linear-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-5xl font-bold">
-                {data.personalInfo.fullName.charAt(0) || "U"}
+              <div className="w-full h-full rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-5xl font-bold">
+                {(data.personalInfo?.fullName?.charAt(0) || "U").toUpperCase()}
               </div>
             </div>
           </div>
@@ -53,7 +55,7 @@ export function ExecutiveTemplate({
               className="text-3xl font-bold mb-2 leading-tight"
               style={{
                 color: themeColor,
-                fontFamily: template?.designJson.fonts.heading,
+                fontFamily: template?.designJson?.fonts?.heading || "Inter",
               }}
             >
               {data.personalInfo.fullName || "Your Name"}

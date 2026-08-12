@@ -2,15 +2,39 @@
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 import { existsSync } from "fs";
+import { tmpdir } from "os";
 import { prisma } from "@/lib/prisma";
 
 export class FileUploadService {
   private baseUploadPath = join(process.cwd(), "public", "uploads");
+  private fallbackPath = join(tmpdir(), "resumi-uploads");
 
   async ensureUploadDirectory() {
-    if (!existsSync(this.baseUploadPath)) {
-      await mkdir(this.baseUploadPath, { recursive: true });
+    try {
+      if (!existsSync(this.baseUploadPath)) {
+        await mkdir(this.baseUploadPath, { recursive: true });
+      }
+      return this.baseUploadPath;
+    } catch (err) {
+      console.warn("Failed to create public/uploads, falling back to tmp:", err);
+      try {
+        if (!existsSync(this.fallbackPath)) {
+          await mkdir(this.fallbackPath, { recursive: true });
+        }
+        this.baseUploadPath = this.fallbackPath;
+        return this.baseUploadPath;
+      } catch (fallbackErr) {
+        console.error("Failed to create fallback upload dir:", fallbackErr);
+        throw fallbackErr;
+      }
     }
+  }
+
+  private detectMime(buffer: Buffer, fallback: string): string {
+    // If buffer is SVG (starts with <svg), return image/svg+xml even if .png extension
+    const head = buffer.slice(0, 200).toString().toLowerCase();
+    if (head.includes("<svg")) return "image/svg+xml";
+    return fallback;
   }
 
   async savePDF(
@@ -18,24 +42,29 @@ export class FileUploadService {
     resumeId: string,
     pdfBuffer: Buffer
   ): Promise<string> {
-    await this.ensureUploadDirectory();
+    const uploadDir = await this.ensureUploadDirectory();
 
     const filename = `resume-${resumeId}-${Date.now()}.pdf`;
-    const filepath = join(this.baseUploadPath, filename);
+    const filepath = join(uploadDir, filename);
     const publicPath = `/uploads/${filename}`;
 
     await writeFile(filepath, pdfBuffer);
 
-    // Save to database
-    await prisma.uploadFile.create({
-      data: {
-        userId,
-        resumeId,
-        path: publicPath,
-        mimeType: "application/pdf",
-        size: pdfBuffer.length,
-      },
-    });
+    // Save to database - resilient, don't fail whole flow if DB insert fails
+    try {
+      await prisma.uploadFile.create({
+        data: {
+          userId,
+          resumeId,
+          path: publicPath,
+          mimeType: "application/pdf",
+          size: pdfBuffer.length,
+        },
+      });
+    } catch (dbErr) {
+      console.error("Failed to save UploadFile record for PDF:", dbErr);
+      // Still return path even if DB fails - file is saved
+    }
 
     return publicPath;
   }
@@ -45,24 +74,29 @@ export class FileUploadService {
     resumeId: string,
     thumbnailBuffer: Buffer
   ): Promise<string> {
-    await this.ensureUploadDirectory();
+    const uploadDir = await this.ensureUploadDirectory();
 
-    const filename = `thumbnail-${resumeId}-${Date.now()}.png`;
-    const filepath = join(this.baseUploadPath, filename);
+    const mimeType = this.detectMime(thumbnailBuffer, "image/png");
+    const ext = mimeType === "image/svg+xml" ? "svg" : "png";
+    const filename = `thumbnail-${resumeId}-${Date.now()}.${ext}`;
+    const filepath = join(uploadDir, filename);
     const publicPath = `/uploads/${filename}`;
 
     await writeFile(filepath, thumbnailBuffer);
 
-    // Save to database
-    await prisma.uploadFile.create({
-      data: {
-        userId,
-        resumeId,
-        path: publicPath,
-        mimeType: "image/png",
-        size: thumbnailBuffer.length,
-      },
-    });
+    try {
+      await prisma.uploadFile.create({
+        data: {
+          userId,
+          resumeId,
+          path: publicPath,
+          mimeType,
+          size: thumbnailBuffer.length,
+        },
+      });
+    } catch (dbErr) {
+      console.error("Failed to save UploadFile record for thumbnail:", dbErr);
+    }
 
     return publicPath;
   }

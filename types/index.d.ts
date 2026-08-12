@@ -4,7 +4,11 @@ type TemplateId =
   | "professional"
   | "creative"
   | "minimalist"
-  | "enhanced";
+  | "executive"
+  | "technical"
+  | "academic"
+  | "enhanced"
+  | (string & {}); // Allow DB cuid as well as known slugs for backward compat
 
 interface WorkExperience {
   company: string;
@@ -38,10 +42,9 @@ interface Skill {
 }
 
 interface Project {
-  name: string;
-  githubUrl?: string;
   id: string;
   name: string;
+  githubUrl?: string;
   description: string;
   url: string;
   technologies: string[];

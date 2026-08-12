@@ -8,6 +8,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import {
   Card,
@@ -57,8 +58,8 @@ export default function CreateResumePage() {
   // Template Selection Dialog
   const [showTemplateDialog, setShowTemplateDialog] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
-  const [selectedIndustry, setSelectedIndustry] = useState("");
-  const [selectedRegional, setSelectedRegional] = useState("");
+  const [selectedIndustry, setSelectedIndustry] = useState<string | undefined>(undefined);
+  const [selectedRegional, setSelectedRegional] = useState<string | undefined>(undefined);
 
   // Import Dialog
   const [showImportDialog, setShowImportDialog] = useState(false);
@@ -309,14 +310,13 @@ export default function CreateResumePage() {
             <div className="space-y-2">
               <Label htmlFor="industry">Industry / Field</Label>
               <Select
-                name="industry"
                 value={selectedIndustry}
                 onValueChange={(value) => setSelectedIndustry(value)}
               >
-                <SelectTrigger className="w-full h-12!">
-                  Select your industry...
+                <SelectTrigger className="w-full h-12">
+                  <SelectValue placeholder="Select your industry..." />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="z-[100]">
                   {INDUSTRIES.map((industry) => (
                     <SelectItem key={industry.value} value={industry.value}>
                       {industry.label}
@@ -333,14 +333,13 @@ export default function CreateResumePage() {
             <div className="space-y-2">
               <Label htmlFor="regional">Regional Standard</Label>
               <Select
-                name="regional"
                 value={selectedRegional}
                 onValueChange={(value) => setSelectedRegional(value)}
               >
-                <SelectTrigger className="w-full h-12!">
-                  Select regional format...
+                <SelectTrigger className="w-full h-12">
+                  <SelectValue placeholder="Select regional format..." />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="z-[100]">
                   {REGIONAL_STANDARDS.map((region) => (
                     <SelectItem key={region.value} value={region.value}>
                       {region.label}

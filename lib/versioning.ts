@@ -95,10 +95,29 @@ export async function restoreVersion(resumeId: string, versionId: string) {
   }
 
   // Update the main resume content
+  const data = versionToRestore.data as any;
   const updatedResume = await prisma.resume.update({
     where: { id: resumeId },
     data: {
-      content: JSON.stringify(versionToRestore.data),
+      title: data.title,
+      fullName: data.fullName,
+      jobTitle: data.jobTitle,
+      email: data.email,
+      phone: data.phone,
+      location: data.location,
+      website: data.website,
+      linkedin: data.linkedin,
+      x: data.x,
+      professionalSummary: data.professionalSummary || data.summary, // handles both schemas
+      experiences: data.experiences || data.experience || [],
+      skills: data.skills || [],
+      projects: data.projects || [],
+      educations: data.educations || data.education || [],
+      templateId: data.templateId,
+      colorTheme: data.colorTheme || data.themeColor,
+      industry: data.industry,
+      regionalStandard: data.regionalStandard,
+      completeness: data.completeness,
       updatedAt: new Date(),
     },
   });

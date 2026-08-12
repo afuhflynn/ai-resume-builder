@@ -10,8 +10,12 @@ export async function generateResume({
   jobTitle: string;
   experience: string;
 }) {
+  const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  if (!apiKey) {
+    throw new Error("GOOGLE_GENERATIVE_AI_API_KEY is not configured");
+  }
   const { object } = await generateObject({
-    model: google("gemini-2.5-flash-lite"),
+    model: google("gemini-2.0-flash"),
     schema: resumeSchema,
     prompt: `Generate a professional resume based on the following information:
 
@@ -58,7 +62,7 @@ export async function improveResumeSection(
   tone: "professional" | "casual" | "technical" = "professional"
 ) {
   const { text } = await generateText({
-    model: google("gemini-2.5-flash-lite"),
+    model: google("gemini-2.0-flash"),
     prompt: `Improve this resume section with a ${tone} tone. Make it more impactful, clear, and ATS-friendly:
 
 ${section}
@@ -75,7 +79,7 @@ export async function generateCoverLetter(
   tone: "professional" | "enthusiastic" | "formal" = "professional"
 ) {
   const { text } = await generateText({
-    model: google("gemini-1.5-flash"), // Fixed model name
+    model: google("gemini-2.0-flash"),
     prompt: `Generate a compelling cover letter based on:
 
 Job Description:
@@ -94,7 +98,7 @@ Create a personalized, engaging cover letter that highlights relevant experience
 
 export async function optimizeForATS(resumeText: string) {
   const { object } = await generateObject({
-    model: google("gemini-2.5-flash-lite"),
+    model: google("gemini-2.0-flash"),
     schema: optimizeForATSSchema,
     prompt: `Analyze this resume for ATS optimization and provide:
 1. ATS score (0-100)
@@ -111,7 +115,7 @@ ${resumeText}`,
 
 export function streamResumeImprovement(section: string) {
   return streamText({
-    model: google("gemini-2.5-flash-lite"),
+    model: google("gemini-2.0-flash"),
     prompt: `Improve this resume section in real-time, making it more impactful:
 
 ${section}`,
@@ -120,7 +124,7 @@ ${section}`,
 
 export async function parseResumeFromText(text: string) {
   const { object } = await generateObject({
-    model: google("gemini-2.5-flash-lite"),
+    model: google("gemini-2.0-flash"),
     schema: resumeSchema,
     prompt: `Extract structured resume data from the following text.
     Map the content to the schema fields.

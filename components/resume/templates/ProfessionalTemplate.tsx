@@ -21,17 +21,17 @@ export function ProfessionalTemplate({
     <div
       className="w-full h-full min-h-[297mm] bg-white text-slate-900 font-serif p-10 md:p-14"
       style={{
-        fontFamily: template?.designJson.fonts.body,
-        backgroundColor: template?.designJson.colors.background,
+        fontFamily: template?.designJson?.fonts?.body || "Georgia",
+        backgroundColor: template?.designJson?.colors?.background || "#ffffff",
       }}
     >
       {/* Header */}
-      <div className="border-b-2 pb-6 mb-8" style={{ borderColor: themeColor }}>
+      <div className="border-b-2 pb-6 mb-8" style={{ borderColor: themeColor || "#0f172a" }}>
         <h1
           className="text-4xl font-bold uppercase tracking-wider mb-2"
           style={{
-            color: themeColor,
-            fontFamily: template?.designJson.fonts.heading,
+            color: themeColor || "#0f172a",
+            fontFamily: template?.designJson?.fonts?.heading || "Georgia",
           }}
         >
           {personalInfo.fullName}

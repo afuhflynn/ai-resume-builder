@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { PostHog } from "posthog-node"; // Assuming posthog-node is installed
 
 // Initialize PostHog client for server-side
-const posthogClient = new PostHog(process.env.POSTHOG_API_KEY as string, {
+const posthogClient = new PostHog(process.env.POSTHOG_API_KEY || "dummy-posthog-key", {
   host: process.env.POSTHOG_HOST || "https://app.posthog.com",
 });
 

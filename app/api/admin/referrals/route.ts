@@ -8,7 +8,7 @@ import { z } from "zod";
 // Schema for creating a new referral (primarily for admin manual creation/testing)
 const createReferralSchema = z.object({
   referrerId: z.string().min(1, "Referrer ID is required"),
-  referredId: z.string().min(1, "Referred ID is required"),
+  referredId: z.string().min(1, "Referred ID is required").nullable().optional(),
   code: z
     .string()
     .min(3, "Referral code must be at least 3 characters long")
@@ -25,12 +25,13 @@ const createReferralSchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
+  const sessionHeaders = await headers();
   try {
     const session = await auth.api.getSession({
-      headers: await headers(),
+      headers: sessionHeaders,
     });
 
-    if (!isAdmin(session?.session)) {
+    if (!(await isAdmin(session?.session))) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
@@ -58,36 +59,39 @@ export async function POST(req: NextRequest) {
       headers: await headers(),
     });
 
-    if (!isAdmin(session?.session)) {
+    if (!(await isAdmin(session?.session))) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
     const body = await req.json();
     const validatedData = createReferralSchema.parse(body);
 
-    // Check if referrerId and referredId exist
-    const [referrerUser, referredUser] = await prisma.$transaction([
-      prisma.user.findUnique({ where: { id: validatedData.referrerId } }),
-      prisma.user.findUnique({ where: { id: validatedData.referredId } }),
-    ]);
-
+    // Check if referrer exists, referred optional
+    const referrerUser = await prisma.user.findUnique({
+      where: { id: validatedData.referrerId },
+    });
     if (!referrerUser) {
       return NextResponse.json(
         { error: "Referrer user not found" },
         { status: 404 }
       );
     }
-    if (!referredUser) {
-      return NextResponse.json(
-        { error: "Referred user not found" },
-        { status: 404 }
-      );
+    if (validatedData.referredId) {
+      const referredUser = await prisma.user.findUnique({
+        where: { id: validatedData.referredId },
+      });
+      if (!referredUser) {
+        return NextResponse.json(
+          { error: "Referred user not found" },
+          { status: 404 }
+        );
+      }
     }
 
     const referral = await prisma.referral.create({
       data: {
         referrerId: validatedData.referrerId,
-        referredId: validatedData.referredId,
+        referredId: validatedData.referredId || null,
         code: validatedData.code,
         creditsAwarded: validatedData.creditsAwarded,
         status: validatedData.status,

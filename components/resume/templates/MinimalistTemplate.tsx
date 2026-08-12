@@ -21,15 +21,15 @@ export function MinimalistTemplate({
     <div
       className="w-full h-full min-h-[297mm] bg-white text-slate-900 font-sans p-12"
       style={{
-        fontFamily: template?.designJson.fonts.body,
-        backgroundColor: template?.designJson.colors.background,
+        fontFamily: template?.designJson?.fonts?.body || "Helvetica",
+        backgroundColor: template?.designJson?.colors?.background || "#ffffff",
       }}
     >
       {/* Header */}
       <header className="mb-12">
         <h1
           className="text-5xl font-light tracking-tight mb-4 text-slate-900"
-          style={{ fontFamily: template?.designJson.fonts.heading }}
+          style={{ fontFamily: template?.designJson?.fonts?.heading || "Helvetica Neue" }}
         >
           {personalInfo.fullName}
         </h1>

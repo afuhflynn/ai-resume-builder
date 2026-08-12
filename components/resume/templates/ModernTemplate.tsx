@@ -14,8 +14,8 @@ export function ModernTemplate({
     <div
       className="w-full h-full min-h-[297mm] bg-white text-slate-900 font-sans p-8 md:p-12"
       style={{
-        fontFamily: template?.designJson.fonts.body,
-        backgroundColor: template?.designJson.colors.background,
+        fontFamily: template?.designJson?.fonts?.body || "Inter",
+        backgroundColor: template?.designJson?.colors?.background || "#ffffff",
       }}
     >
       {/* Header */}
@@ -23,8 +23,8 @@ export function ModernTemplate({
         <h1
           className="text-4xl font-bold  mb-2 tracking-tight uppercase"
           style={{
-            color: themeColor,
-            fontFamily: template?.designJson.fonts.heading,
+            color: themeColor || "#334155",
+            fontFamily: template?.designJson?.fonts?.heading || "Inter",
           }}
         >
           {personalInfo.fullName}

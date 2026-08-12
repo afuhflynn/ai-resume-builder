@@ -1,5 +1,4 @@
 import "@/app/globals.css";
-import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import { QueryProvider } from "@/components/provider/quer-provider";
 import { ThemeProvider } from "@/components/provider/theme-provider";
 import { AnalyticsProvider } from "@/providers/PostHogProvider"; // Assuming PostHogProvider.tsx now exports AnalyticsProvider
@@ -35,8 +34,6 @@ export default function RootLayout({
             </QueryProvider>
           </NuqsAdapter>
         </AnalyticsProvider>
-
-        <CookieConsentBanner />
       </body>
     </html>
   );

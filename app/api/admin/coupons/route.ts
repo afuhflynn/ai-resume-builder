@@ -16,12 +16,13 @@ const createCouponSchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
+  const sessionHeaders = await headers();
   try {
     const session = await auth.api.getSession({
-      headers: await headers(),
+      headers: sessionHeaders,
     });
 
-    if (!isAdmin(session)) {
+    if (!(await isAdmin(session?.session))) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
       headers: await headers(),
     });
 
-    if (!isAdmin(session)) {
+    if (!(await isAdmin(session?.session))) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 

@@ -94,6 +94,30 @@ export async function PUT(
       return NextResponse.json({ error: "Resume not found" }, { status: 404 });
     }
 
+    // Resolve templateId if it's a slug like "modern" to actual DB ID
+    let resolvedTemplateId = templateId;
+    if (templateId) {
+      try {
+        const existingTemplate = await prisma.resumeTemplate.findUnique({
+          where: { id: templateId },
+        });
+        if (!existingTemplate) {
+          // Try by name slug
+          const byName = await prisma.resumeTemplate.findFirst({
+            where: {
+              OR: [
+                { name: { equals: templateId, mode: "insensitive" } },
+                { name: { contains: templateId, mode: "insensitive" } },
+              ],
+            },
+          });
+          if (byName) resolvedTemplateId = byName.id;
+        }
+      } catch {
+        // ignore
+      }
+    }
+
     const updatedResume = await prisma.resume.upsert({
       where: { id },
       update: {
@@ -112,7 +136,7 @@ export async function PUT(
         skills,
         projects,
         educations,
-        templateId,
+        templateId: resolvedTemplateId,
         colorTheme: themeColor,
       },
       create: {
@@ -132,7 +156,7 @@ export async function PUT(
         skills,
         projects,
         educations,
-        templateId,
+        templateId: resolvedTemplateId,
         colorTheme: themeColor,
       },
     });
@@ -148,14 +172,14 @@ export async function PUT(
       shouldRegenerateThumbnail(
         existingResume.thumbnailUrl,
         existingResume.templateId,
-        templateId
+        resolvedTemplateId
       )
     ) {
       // Delete old thumbnail
       deleteOldThumbnail(existingResume.thumbnailUrl).catch(console.error);
 
       // Generate new thumbnail asynchronously
-      generateResumeThumbnail(id, templateId, {
+      generateResumeThumbnail(id, resolvedTemplateId, {
         personalInfo: { fullName },
       })
         .then(async (thumbnailUrl) => {

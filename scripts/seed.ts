@@ -1,9 +1,7 @@
-import { PrismaClient } from "@prisma/client";
 import { config } from "dotenv";
+import { prisma } from "../lib/prisma";
 
 config();
-
-const prisma = new PrismaClient();
 
 async function main() {
   console.log("🌱 Seeding database...");
@@ -152,8 +150,13 @@ async function main() {
   // Seed Test User
   const testUserEmail = "test@resumi.ai";
   const testUser = await prisma.user.upsert({
-    where: { email: testUserEmail },
-    update: {},
+    where: { id: "test-user-id" },
+    update: {
+      name: "Test User",
+      email: testUserEmail,
+      emailVerified: true,
+      image: "https://ui.shadcn.com/avatars/01.png",
+    },
     create: {
       id: "test-user-id",
       name: "Test User",

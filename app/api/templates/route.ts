@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { headers } from "next/headers";
 
 export async function GET() {
+  await headers();
   try {
     const templates = await prisma.resumeTemplate.findMany({
       where: {
@@ -20,7 +22,16 @@ export async function GET() {
       },
     });
 
-    return NextResponse.json(templates);
+    // Sanitize thumbnails: replace missing /templates/* paths with placeholder
+    const sanitized = templates.map((t) => ({
+      ...t,
+      thumbnail:
+        t.thumbnail && t.thumbnail.startsWith("/templates/")
+          ? "/place-holder.png"
+          : t.thumbnail || "/place-holder.png",
+    }));
+
+    return NextResponse.json(sanitized);
   } catch (error) {
     console.error("Error fetching templates:", error);
     return NextResponse.json(

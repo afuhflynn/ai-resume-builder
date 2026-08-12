@@ -14,17 +14,17 @@ export function TechnicalTemplate({
     <div
       className="w-full h-full min-h-[297mm] bg-white text-slate-900 font-sans p-8 md:p-12"
       style={{
-        fontFamily: template?.designJson.fonts.body || "Roboto",
-        backgroundColor: template?.designJson.colors.background || "#ffffff",
+        fontFamily: template?.designJson?.fonts?.body || "Roboto",
+        backgroundColor: template?.designJson?.colors?.background || "#ffffff",
       }}
     >
       {/* Header */}
-      <div className="border-b-2 pb-6 mb-8" style={{ borderColor: themeColor }}>
+      <div className="border-b-2 pb-6 mb-8" style={{ borderColor: themeColor || "#059669" }}>
         <h1
           className="text-3xl font-bold mb-2 tracking-tight"
           style={{
-            color: themeColor,
-            fontFamily: template?.designJson.fonts.heading || "Roboto",
+            color: themeColor || "#059669",
+            fontFamily: template?.designJson?.fonts?.heading || "Roboto",
           }}
         >
           {personalInfo.fullName}

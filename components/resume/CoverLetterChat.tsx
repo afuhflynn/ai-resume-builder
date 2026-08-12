@@ -48,15 +48,14 @@ export function CoverLetterChat({
   const [jobDescription, setJobDescription] = useState(
     initialData?.jobDescription || ""
   );
-  const [tone, setTone] = useState(initialData?.tone || "professional");
+  const [tone, setTone] = useState<string>(initialData?.tone || "professional");
+
+  const [input, setInput] = useState("");
 
   const {
     messages,
-    input,
-    handleInputChange,
-    handleSubmit,
-    isLoading,
-    append,
+    sendMessage,
+    status,
     setMessages,
   } = useChat({
     api: "/api/ai/cover-letter-chat",
@@ -68,10 +67,27 @@ export function CoverLetterChat({
         description: jobDescription,
       },
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       toast.error("An error occurred. Please check your credits or try again.");
     },
-  });
+  } as any);
+
+  const isLoading = status === "submitted" || status === "streaming";
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement> | React.ChangeEvent<HTMLTextAreaElement>) => {
+    setInput(e.target.value);
+  };
+
+  const append = async (msg: { role: string; content: string }) => {
+    await sendMessage({ text: msg.content } as any);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim()) return;
+    sendMessage({ text: input } as any);
+    setInput("");
+  };
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -223,7 +239,7 @@ ${jobDescription}`,
       {/* Chat Messages */}
       <ScrollArea className="flex-1 p-4">
         <div className="space-y-4">
-          {messages.map((m) => (
+          {(messages as any[]).map((m: any) => (
             <div
               key={m.id}
               className={`flex gap-3 ${

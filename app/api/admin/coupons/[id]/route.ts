@@ -28,7 +28,7 @@ export async function PUT(
       headers: await headers(),
     });
 
-    if (!isAdmin(session?.session)) {
+    if (!(await isAdmin(session?.session))) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
@@ -76,7 +76,7 @@ export async function DELETE(
       headers: await headers(),
     });
 
-    if (!isAdmin(session?.session)) {
+    if (!(await isAdmin(session?.session))) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 

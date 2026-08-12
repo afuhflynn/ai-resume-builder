@@ -11,8 +11,16 @@ import { prisma } from "./prisma";
 export async function isAdmin(
   session: Session | null | undefined
 ): Promise<boolean> {
-  const user = await prisma.user.findUnique({
-    where: { id: session?.userId!, isAdmin: true },
-  });
-  return user?.isAdmin!;
+  if (!session?.userId) {
+    return false;
+  }
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { isAdmin: true },
+    });
+    return !!user?.isAdmin;
+  } catch {
+    return false;
+  }
 }

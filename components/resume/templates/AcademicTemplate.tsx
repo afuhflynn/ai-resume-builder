@@ -1,5 +1,4 @@
 import { Mail, Phone, MapPin, Linkedin, Globe } from "lucide-react";
-import { ResumeData, ResumeTemplate } from "@/types";
 
 export function AcademicTemplate({
   data,
@@ -15,20 +14,20 @@ export function AcademicTemplate({
     <div
       className="w-full h-full min-h-[297mm] bg-white text-slate-900 font-serif p-8 md:p-12"
       style={{
-        fontFamily: template?.designJson.fonts.body || "Lora",
-        backgroundColor: template?.designJson.colors.background || "#ffffff",
+        fontFamily: template?.designJson?.fonts?.body || "Lora",
+        backgroundColor: template?.designJson?.colors?.background || "#ffffff",
       }}
     >
       {/* Header */}
       <div
         className="text-center mb-8 border-b-2 pb-6"
-        style={{ borderColor: themeColor }}
+        style={{ borderColor: themeColor || "#7c3aed" }}
       >
         <h1
           className="text-3xl font-bold mb-2 tracking-tight"
           style={{
-            color: themeColor,
-            fontFamily: template?.designJson.fonts.heading || "Merriweather",
+            color: themeColor || "#7c3aed",
+            fontFamily: template?.designJson?.fonts?.heading || "Merriweather",
           }}
         >
           {personalInfo.fullName}

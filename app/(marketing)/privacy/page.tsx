@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
             Privacy Policy
           </h1>
           <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
-            Last Updated: {new Date().toLocaleDateString()}
+            Last Updated: August 7, 2026
           </p>
         </div>
 

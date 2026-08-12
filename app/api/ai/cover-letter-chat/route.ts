@@ -90,7 +90,7 @@ When generating the initial cover letter, structure it with:
 For follow-up messages, help refine and improve based on user feedback.`;
 
     const result = streamText({
-      model: google("gemini-2.5-flash-lite"),
+      model: google("gemini-2.0-flash"),
       system: systemPrompt,
       messages: messages,
     });

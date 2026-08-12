@@ -91,12 +91,14 @@ export function ResumeBuilder({ id }: { id: string }) {
           website: fetchedResume.website || "",
           linkedin: fetchedResume.linkedin || "",
           x: fetchedResume.x || "",
+          github: "",
           jobTitle: fetchedResume.jobTitle || "",
         },
         themeColor: fetchedResume.colorTheme || "#334155",
         projects: (fetchedResume.projects as unknown as Project[]) || [],
         summary: fetchedResume.professionalSummary || "",
         title: fetchedResume.title || "",
+        template: (fetchedResume as any).template || undefined,
       });
     }
   }, [fetchedResume, isFetchingResume, setResumeData]);
@@ -178,7 +180,7 @@ export function ResumeBuilder({ id }: { id: string }) {
           // Rollback handled by mutation
           toast.error("Failed to update template");
         },
-      }
+      },
     );
   };
 
@@ -200,7 +202,7 @@ export function ResumeBuilder({ id }: { id: string }) {
         onError: () => {
           toast.error("Failed to update theme color");
         },
-      }
+      },
     );
   };
 
@@ -245,7 +247,7 @@ export function ResumeBuilder({ id }: { id: string }) {
   return (
     <div className="flex flex-col h-screen bg-background">
       {/* Header */}
-      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+      <header className="border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 sticky top-0 z-50">
         <div className="container flex h-16 items-center justify-between px-4">
           <div className="flex items-center gap-4">
             <Link href="/resumes">
@@ -261,8 +263,8 @@ export function ResumeBuilder({ id }: { id: string }) {
                 {isSaving || updateResumeMutation.isPending
                   ? "Saving..."
                   : updateResumeMutation.isSuccess
-                  ? "Saved"
-                  : "Ready to save"}
+                    ? "Saved"
+                    : "Ready to save"}
               </p>
             </div>
           </div>
@@ -323,13 +325,13 @@ export function ResumeBuilder({ id }: { id: string }) {
       </header>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 overflow-auto">
         <div className="grid h-full lg:grid-cols-2 gap-0">
           {/* Editor Panel */}
           <div
             className={cn(
-              "border-r",
-              isMobile && build_tab === "preview" && "hidden"
+              "border-r h-full flex flex-col overflow-auto pb-40",
+              isMobile && build_tab === "preview" && "hidden",
             )}
           >
             <Tabs
@@ -357,16 +359,15 @@ export function ResumeBuilder({ id }: { id: string }) {
                     </h3>
                     <TemplateSelector
                       selectedTemplate={resumeData.templateId}
-                      onSelectTemplate={handleTemplateChange}
-                      templates={templates || []}
+                      onSelect={handleTemplateChange}
                     />
                   </div>
                   <Separator />
                   <div>
                     <h3 className="text-lg font-semibold mb-4">Theme Color</h3>
                     <ColorPicker
-                      color={resumeData.themeColor}
-                      onChange={handleThemeColorChange}
+                      selectedColor={resumeData.themeColor}
+                      onSelect={handleThemeColorChange}
                     />
                   </div>
                 </TabsContent>
@@ -403,27 +404,12 @@ export function ResumeBuilder({ id }: { id: string }) {
           {/* Preview Panel */}
           <div
             className={cn(
-              "bg-slate-100",
-              isMobile && build_tab !== "preview" && "hidden"
+              "bg-slate-100 h-full overflow-auto",
+              isMobile && build_tab !== "preview" && "hidden",
             )}
           >
-            <div className="h-full flex flex-col">
-              <div className="border-b bg-background px-4 py-3 flex items-center justify-between">
-                <h3 className="font-semibold">Preview</h3>
-                {isMobile && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setParams({ build_tab: "editor" })}
-                  >
-                    <EyeClosed className="h-4 w-4 mr-2" />
-                    Hide Preview
-                  </Button>
-                )}
-              </div>
-              <div className="flex-1 overflow-auto">
-                <ResumePreview />
-              </div>
+            <div className="h-full flex flex-col overflow-auto">
+              <ResumePreview />
             </div>
           </div>
         </div>

@@ -40,3 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .nvii/
+
+# uploads - generated at runtime
+/public/uploads
+/tmp/
+.puppeteer_cache
+node_modules/.cache/puppeteer

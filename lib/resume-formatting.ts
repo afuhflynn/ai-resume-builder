@@ -111,7 +111,7 @@ export function getRecommendedSectionsOrder(
 
   // Combine regional and industry preferences
   // Regional preferences take priority for order
-  const sections = [...regionalPrefs.preferredSections];
+  const sections: string[] = [...regionalPrefs.preferredSections];
 
   // Add industry-specific recommended sections that aren't already included
   industryPrefs.recommended.forEach((section) => {

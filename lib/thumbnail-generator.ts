@@ -167,12 +167,12 @@ function generateResumeHTML(resume: ResumeWithTemplate): string {
         .map(
           (edu: any) => `
         <div class="education-item">
-          <div class="institution-name">${edu.institution || ""}</div>
+          <div class="institution-name">${edu.school || edu.institution || ""}</div>
           <div class="job-role">${edu.degree || ""} ${
             edu.field ? `in ${edu.field}` : ""
           }</div>
           <div class="date-range">${edu.startDate || ""} - ${
-            edu.endDate || "Present"
+            edu.current ? "Present" : edu.endDate || "Present"
           }</div>
         </div>
       `
@@ -208,41 +208,46 @@ function generateResumeHTML(resume: ResumeWithTemplate): string {
   `;
 }
 
-// Generate thumbnail using Puppeteer and Sharp
-export async function generateResumeThumbnail(
+// Generate high-quality thumbnail using Puppeteer and Sharp
+export async function generateHighQualityThumbnail(
   resume: ResumeWithTemplate
 ): Promise<Buffer> {
-  const browser = await puppeteer.launch({
-    headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox"],
-  });
+  // Skip Puppeteer in dev by default unless explicitly enabled - avoids Chrome missing error
+  const disablePuppeteer = process.env.DISABLE_PUPPETEER === 'true';
+  const enablePuppeteer = process.env.ENABLE_PUPPETEER === 'true';
+  const isDev = process.env.NODE_ENV !== 'production';
 
+  if (disablePuppeteer || (isDev && !enablePuppeteer)) {
+    return generateFallbackThumbnail(resume);
+  }
+
+  let browser: any = null;
   try {
-    const page = await browser.newPage();
+    browser = await puppeteer.launch({
+      headless: true,
+      args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
+    });
 
-    // Set viewport to A4 dimensions
+    const page = await browser.newPage();
     await page.setViewport({
       width: 794,
       height: 1123,
-      deviceScaleFactor: 2, // Higher quality
+      deviceScaleFactor: 2,
     });
 
-    // Load the resume HTML
     const html = generateResumeHTML(resume);
     await page.setContent(html, { waitUntil: "networkidle0" });
 
-    // Take screenshot
     const screenshot = await page.screenshot({
       type: "png",
       fullPage: false,
     });
 
     await browser.close();
+    browser = null;
 
-    // Resize to thumbnail size using Sharp
     const thumbnail = await sharp(screenshot)
       .resize(400, 566, {
-        // Maintain A4 aspect ratio
         fit: "cover",
         position: "top",
       })
@@ -251,7 +256,45 @@ export async function generateResumeThumbnail(
 
     return thumbnail;
   } catch (error) {
-    await browser.close();
-    throw error;
+    if (browser) {
+      try {
+        await browser.close();
+      } catch {}
+    }
+    // Silent fallback in dev, log only in production or if explicitly enabled
+    if (process.env.NODE_ENV === 'production' || process.env.ENABLE_PUPPETEER === 'true') {
+      console.warn("Puppeteer thumbnail failed, using SVG fallback:", error);
+    }
+    // Fallback to simple SVG
+    return generateFallbackThumbnail(resume);
   }
+}
+
+function generateFallbackThumbnail(resume: ResumeWithTemplate): Buffer {
+  // For full compatibility with Next.js Image (which blocks SVG by default),
+  // we generate a simple SVG string but return it as buffer.
+  // The file-upload-service will detect SVG and save as .svg, and the UI uses unoptimized prop.
+  // If you want PNG always, you could use sharp to rasterize, but that adds overhead.
+  // Returning SVG is faster and works with unoptimized flag.
+  const name = (resume.fullName || "Resume").slice(0, 30);
+  const initial = name.charAt(0).toUpperCase() || "R";
+  const color = resume.colorTheme || "#2563eb";
+  const svg = `<svg width="400" height="566" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="566" fill="#ffffff"/>
+    <rect width="400" height="120" fill="${color}"/>
+    <circle cx="200" cy="110" r="40" fill="white"/>
+    <text x="200" y="125" font-family="Arial" font-size="32" font-weight="700" fill="${color}" text-anchor="middle">${initial}</text>
+    <text x="200" y="180" font-family="Arial" font-size="18" font-weight="600" fill="#1e293b" text-anchor="middle">${name}</text>
+    <rect x="30" y="240" width="340" height="10" fill="#f1f5f9" rx="4"/>
+    <rect x="30" y="260" width="340" height="10" fill="#f1f5f9" rx="4"/>
+    <rect x="30" y="280" width="200" height="10" fill="#f1f5f9" rx="4"/>
+  </svg>`;
+  return Buffer.from(svg);
+}
+
+// Backward-compatible alias - returns Buffer (used by file-upload-service path)
+export async function generateResumeThumbnail(
+  resume: ResumeWithTemplate
+): Promise<Buffer> {
+  return generateHighQualityThumbnail(resume);
 }

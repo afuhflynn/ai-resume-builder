@@ -14,45 +14,41 @@ export async function generateResumeThumbnail(
   resumeData?: any
 ): Promise<string> {
   try {
-    // For now, use a simpler approach: generate a canvas-based thumbnail
-    // In production with Puppeteer, you would:
-    // 1. Launch browser
-    // 2. Navigate to resume preview page
-    // 3. Take screenshot
-    // 4. Upload to MinIO
-
-    // Placeholder: Use template thumbnail or generate a simple image
+    const { prisma } = await import("@/lib/prisma");
+    let templateName = "Resume";
     if (templateId) {
-      const { prisma } = await import("@/lib/prisma");
-      const template = await prisma.resumeTemplate.findUnique({
-        where: { id: templateId },
-        select: { thumbnail: true, name: true },
-      });
-
-      if (template?.thumbnail && !template.thumbnail.includes("place-holder")) {
-        // Use template thumbnail as base
-        return template.thumbnail;
+      try {
+        const template = await prisma.resumeTemplate.findUnique({
+          where: { id: templateId },
+          select: { name: true },
+        });
+        if (template?.name) templateName = template.name;
+      } catch {
+        // ignore db errors in thumbnail gen
       }
+    }
 
-      // Generate a simple thumbnail with template name
-      const thumbnailBuffer = await generateSimpleThumbnail(
-        template?.name || "Resume",
-        resumeData?.personalInfo?.fullName || "Your Name"
-      );
+    // Generate a personalized thumbnail
+    const thumbnailBuffer = await generateSimpleThumbnail(
+      templateName,
+      resumeData?.personalInfo?.fullName || "Your Name",
+      resumeData?.personalInfo?.jobTitle || ""
+    );
 
-      const fileName = `${resumeId}-${Date.now()}.png`;
+    const fileName = `${resumeId}-${Date.now()}.png`;
+    try {
       const thumbnailUrl = await uploadToMinio(
         thumbnailBuffer,
         fileName,
         "image/png",
         "thumbnails"
       );
-
       return thumbnailUrl;
+    } catch (minioError) {
+      console.warn("MinIO upload failed, falling back to placeholder:", minioError);
+      // If MinIO unavailable (local dev without docker), return placeholder
+      return "/place-holder.png";
     }
-
-    // Fallback to placeholder
-    return "/place-holder.png";
   } catch (error) {
     console.error("Error generating thumbnail:", error);
     return "/place-holder.png";
@@ -61,21 +57,44 @@ export async function generateResumeThumbnail(
 
 /**
  * Generate a simple thumbnail using SVG
- * This is a basic implementation - replace with Puppeteer for production
  */
 async function generateSimpleThumbnail(
   templateName: string,
-  userName: string
+  userName: string,
+  jobTitle: string = ""
 ): Promise<Buffer> {
-  // This is a minimal SVG-based thumbnail
-  const svg = `<svg width="300" height="400" xmlns="http://www.w3.org/2000/svg">
-      <rect width="300" height="400" fill="#f8f9fa"/>
-      <rect width="300" height="80" fill="#2563eb"/>
-      <text x="150" y="50" font-family="Arial" font-size="20" fill="white" text-anchor="middle">${userName}</text>
-      <text x="150" y="200" font-family="Arial" font-size="14" fill="#64748b" text-anchor="middle">Template: ${templateName}</text>
-      <rect x="30" y="240" width="240" height="10" fill="#e2e8f0" rx="5"/>
-      <rect x="30" y="270" width="240" height="10" fill="#e2e8f0" rx="5"/>
-      <rect x="30" y="300" width="180" height="10" fill="#e2e8f0" rx="5"/>
+  const safeUser = (userName || "Your Name").slice(0, 30);
+  const safeTemplate = (templateName || "Resume").slice(0, 20);
+  const safeJob = (jobTitle || "").slice(0, 30);
+  const initial = safeUser.charAt(0).toUpperCase() || "U";
+
+  const svg = `<svg width="400" height="566" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2563eb"/>
+          <stop offset="100%" stop-color="#7c3aed"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="566" fill="#ffffff" rx="8"/>
+      <rect width="400" height="120" fill="url(#g)" rx="8"/>
+      <rect y="112" width="400" height="8" fill="url(#g)"/>
+      <circle cx="200" cy="110" r="40" fill="white" stroke="#e0e7ff" stroke-width="4"/>
+      <text x="200" y="125" font-family="Inter, Arial" font-size="36" font-weight="700" fill="#2563eb" text-anchor="middle">${initial}</text>
+      <text x="200" y="180" font-family="Inter, Arial" font-size="20" font-weight="600" fill="#1e293b" text-anchor="middle">${safeUser}</text>
+      ${safeJob ? `<text x="200" y="205" font-family="Inter, Arial" font-size="12" fill="#64748b" text-anchor="middle">${safeJob}</text>` : ""}
+      <text x="200" y="250" font-family="Inter, Arial" font-size="11" font-weight="600" fill="#94a3b8" text-anchor="middle" letter-spacing="2">${safeTemplate.toUpperCase()}</text>
+      <g opacity="0.8">
+        <rect x="30" y="280" width="340" height="8" fill="#f1f5f9" rx="4"/>
+        <rect x="30" y="300" width="340" height="8" fill="#f1f5f9" rx="4"/>
+        <rect x="30" y="320" width="200" height="8" fill="#f1f5f9" rx="4"/>
+        <rect x="30" y="360" width="100" height="10" fill="#e0e7ff" rx="5"/>
+        <rect x="30" y="380" width="340" height="8" fill="#f1f5f9" rx="4"/>
+        <rect x="30" y="400" width="340" height="8" fill="#f1f5f9" rx="4"/>
+        <rect x="30" y="420" width="180" height="8" fill="#f1f5f9" rx="4"/>
+        <rect x="30" y="460" width="100" height="10" fill="#e0e7ff" rx="5"/>
+        <rect x="30" y="480" width="340" height="8" fill="#f1f5f9" rx="4"/>
+        <rect x="30" y="500" width="250" height="8" fill="#f1f5f9" rx="4"/>
+      </g>
     </svg>`;
 
   return Buffer.from(svg);

@@ -16,7 +16,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const formData = await req.formData();
+    const contentType = req.headers.get("content-type") || "";
+    if (!contentType.includes("multipart/form-data")) {
+      console.error("Invalid Content-Type for import:", contentType);
+      return NextResponse.json(
+        { error: `Expected multipart/form-data but got ${contentType}. Please use FormData.` },
+        { status: 400 }
+      );
+    }
+
+    let formData: FormData;
+    try {
+      formData = await req.formData();
+    } catch (formDataErr) {
+      console.error("Failed to parse formData:", formDataErr);
+      return NextResponse.json(
+        { error: "Failed to parse form data. Ensure file is sent as FormData." },
+        { status: 400 }
+      );
+    }
     const file = formData.get("file") as File;
 
     if (!file) {
@@ -101,7 +119,9 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({
-      resumeId: newResume.id, // Return the ID of the new resume
+      id: newResume.id,
+      resumeId: newResume.id,
+      resume: newResume,
       // creditsRemaining: creditResult.remainingCredits,
     });
   } catch (error) {

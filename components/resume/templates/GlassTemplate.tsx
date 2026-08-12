@@ -10,13 +10,12 @@ export function GlassTemplate({
 }) {
   const { personalInfo, summary, experience, education, skills, themeColor } =
     data;
-  console.log({ template });
 
   return (
     <div
       className="w-full h-full min-h-[297mm] relative overflow-hidden"
       style={{
-        fontFamily: template?.designJson.fonts.body,
+        fontFamily: template?.designJson?.fonts?.body || "Inter",
         backgroundColor: "white",
       }}
     >
@@ -37,7 +36,7 @@ export function GlassTemplate({
         >
           <h1
             className="text-4xl font-bold text-white mb-2 tracking-tight"
-            style={{ fontFamily: template?.designJson.fonts.heading }}
+            style={{ fontFamily: template?.designJson?.fonts?.heading || "Inter" }}
           >
             {personalInfo.fullName}
           </h1>

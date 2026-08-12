@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +26,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
+import { auth } from "@/lib/auth";
+import { isAdmin } from "@/lib/admin";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Manage Coupons - Admin | Resumi",
@@ -66,7 +71,15 @@ const coupons = [
   },
 ];
 
-export default function AdminCouponsPage() {
+async function AdminCouponsContent() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!(await isAdmin(session?.session))) {
+    redirect("/login");
+  }
+
   return (
     <main className="flex-1 space-y-4 p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
@@ -99,9 +112,11 @@ export default function AdminCouponsPage() {
                 <TableHead>Type</TableHead>
                 <TableHead>Value</TableHead>
                 <TableHead>Uses</TableHead>
-                <TableHead>Expires</TableHead>
-                <TableHead className="text-right">Status</TableHead>
-                <TableHead>Actions</TableHead>
+                <TableHead>Expires At</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -120,22 +135,17 @@ export default function AdminCouponsPage() {
                   <TableCell>
                     {coupon.expiresAt ? new Date(coupon.expiresAt).toLocaleDateString() : "Never"}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell>
                     <Badge variant={coupon.isActive && coupon.usedCount < (coupon.maxUses || Infinity) && (!coupon.expiresAt || new Date(coupon.expiresAt) > new Date()) ? "default" : "destructive"}>
                       {coupon.isActive && coupon.usedCount < (coupon.maxUses || Infinity) && (!coupon.expiresAt || new Date(coupon.expiresAt) > new Date())
                         ? "Active"
-                        : "Inactive"
-                      }
+                        : "Inactive"}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button
-                          aria-haspopup="true"
-                          size="icon"
-                          variant="ghost"
-                        >
+                        <Button aria-haspopup="true" size="icon" variant="ghost">
                           <MoreHorizontal className="h-4 w-4" />
                           <span className="sr-only">Toggle menu</span>
                         </Button>
@@ -154,5 +164,19 @@ export default function AdminCouponsPage() {
         </CardContent>
       </Card>
     </main>
+  );
+}
+
+export default async function AdminCouponsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="h-screen w-full flex items-center justify-center bg-background">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      }
+    >
+      <AdminCouponsContent />
+    </Suspense>
   );
 }

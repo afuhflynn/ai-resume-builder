@@ -8,7 +8,7 @@ import { z } from "zod";
 // Schema for updating an existing referral
 const updateReferralSchema = z.object({
   referrerId: z.string().min(1, "Referrer ID is required").optional(),
-  referredId: z.string().min(1, "Referred ID is required").optional(),
+  referredId: z.string().min(1, "Referred ID is required").nullable().optional(),
   code: z
     .string()
     .min(3, "Referral code must be at least 3 characters long")
@@ -32,7 +32,7 @@ export async function PUT(
       headers: await headers(),
     });
 
-    if (!isAdmin(session?.session)) {
+    if (!(await isAdmin(session?.session))) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
@@ -107,7 +107,7 @@ export async function DELETE(
       headers: await headers(),
     });
 
-    if (!isAdmin(session?.session)) {
+    if (!(await isAdmin(session?.session))) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 

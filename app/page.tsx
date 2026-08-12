@@ -11,15 +11,23 @@ import Navbar from "@/components/layout/Navbar";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
-export default async function Home() {
+async function SessionRedirect() {
   const session = await auth.api.getSession({ headers: await headers() });
 
   if (session && session.user) {
     redirect("/dashboard");
   }
+  return null;
+}
+
+export default async function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
+      <Suspense fallback={null}>
+        <SessionRedirect />
+      </Suspense>
       <Navbar />
       <main className="flex-1">
         <HeroSection />

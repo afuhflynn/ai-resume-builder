@@ -20,9 +20,13 @@ async function apiRequest<T>(
   switch (options.method) {
     case "GET":
       try {
+        // For GET, body if present should be treated as query params
+        const config = options.body
+          ? { params: options.body }
+          : undefined;
         const response = await privateAxios.get<any | null>(
           endpoint,
-          options.body ?? {}
+          config
         );
 
         const data = response?.data;

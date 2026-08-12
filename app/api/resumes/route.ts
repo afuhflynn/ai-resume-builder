@@ -61,114 +61,157 @@ export async function POST(req: NextRequest) {
     }
 
     // Get default template if not provided
-    const defaultTemplate = await prisma.resumeTemplate.findUnique({
-      where: { name: "Modern" },
+    const defaultTemplate = await prisma.resumeTemplate.findFirst({
+      where: { name: { equals: "Modern", mode: "insensitive" } },
     });
 
     let resume;
-    if (templateId && templateId !== null && templateId !== undefined) {
-      const resumeTemplate = (await prisma.resumeTemplate.findUnique({
-        where: { id: templateId },
-      })) as unknown as ResumeTemplate;
+
+    if (templateId) {
+      // Try find by ID first, then by name (slug fallback like "modern")
+      let resumeTemplate: any = null;
+      try {
+        resumeTemplate = await prisma.resumeTemplate.findUnique({
+          where: { id: templateId },
+        });
+      } catch {
+        // id may not be cuid, ignore
+      }
 
       if (!resumeTemplate) {
-        return NextResponse.json(
-          { error: "An unexpected error occurred" },
-          { status: 500 }
-        );
+        resumeTemplate = await prisma.resumeTemplate.findFirst({
+          where: {
+            OR: [
+              { name: { equals: templateId, mode: "insensitive" } },
+              { name: { contains: templateId, mode: "insensitive" } },
+            ],
+          },
+        });
       }
-      console.log(`Using template: ${resumeTemplate.name}`);
-      resume = await prisma.resume.create({
-        data: {
-          userId: session.user.id,
-          title: resumeTemplate.name,
-          templateId: resumeTemplate.id,
-          colorTheme: resumeTemplate.designJson.colors.primary, // Default to Modern theme primary
-          industry: industry || null,
-          regionalStandard: regionalStandard || null,
 
-          // Personal info - prioritize body data, fallback to user data
-          fullName:
-            resumeTemplate.designJson.sampleData.personalInfo.fullName ||
-            user.fullName ||
-            session.user.name ||
-            "",
-          jobTitle:
-            resumeTemplate.designJson.sampleData.personalInfo.jobTitle ||
-            jobTitle ||
-            "",
-          email:
-            resumeTemplate.designJson.sampleData.personalInfo.email ||
-            email ||
-            session.user.email ||
-            "",
-          phone:
-            resumeTemplate.designJson.sampleData.personalInfo.phone ||
-            phone ||
-            user.phone ||
-            "",
-          location:
-            resumeTemplate.designJson.sampleData.personalInfo.location ||
-            location ||
-            user.location ||
-            "",
-          website:
-            resumeTemplate.designJson.sampleData.personalInfo.website ||
-            website ||
-            user.website ||
-            "",
-          linkedin:
-            resumeTemplate.designJson.sampleData.personalInfo.linkedin ||
-            linkedin ||
-            user.linkedin ||
-            "",
-          x:
-            resumeTemplate.designJson.sampleData.personalInfo.x ||
-            x ||
-            user.x ||
-            "",
-          profile: session.user.image,
+      if (!resumeTemplate) {
+        console.warn(`Template ${templateId} not found, using fallback`);
+        resumeTemplate = defaultTemplate;
+      }
 
-          // Resume content
-          professionalSummary:
-            resumeTemplate.designJson.sampleData.personalInfo.jobTitle ||
-            professionalSummary ||
-            user.bio ||
-            "",
-          experiences:
-            (resumeTemplate.designJson.sampleData.experience as []) ||
-            experiences ||
-            [],
-          skills:
-            (resumeTemplate.designJson.sampleData.skills as []) || skills || [],
-          projects:
-            (resumeTemplate.designJson.sampleData.projects as []) ||
-            projects ||
-            [],
-          educations:
-            (resumeTemplate.designJson.sampleData.education as []) ||
-            educations ||
-            [],
-          thumbnailUrl: resumeTemplate.thumbnail,
-          isPublic: false,
-          completeness: 100, // Will be calculated
-        },
-        include: {
-          template: true,
-        },
-      });
+      if (resumeTemplate) {
+        console.log(`Using template: ${resumeTemplate.name}`);
+        const design = resumeTemplate.designJson as any;
+        resume = await prisma.resume.create({
+          data: {
+            userId: session.user.id,
+            title: title || resumeTemplate.name,
+            templateId: resumeTemplate.id,
+            colorTheme: colorTheme || design?.colors?.primary || "#334155",
+            industry: industry || null,
+            regionalStandard: regionalStandard || null,
+            fullName:
+              fullName ||
+              design?.sampleData?.personalInfo?.fullName ||
+              user.fullName ||
+              session.user.name ||
+              "",
+            jobTitle:
+              jobTitle ||
+              design?.sampleData?.personalInfo?.jobTitle ||
+              "",
+            email:
+              email ||
+              design?.sampleData?.personalInfo?.email ||
+              session.user.email ||
+              "",
+            phone:
+              phone ||
+              design?.sampleData?.personalInfo?.phone ||
+              user.phone ||
+              "",
+            location:
+              location ||
+              design?.sampleData?.personalInfo?.location ||
+              user.location ||
+              "",
+            website:
+              website ||
+              design?.sampleData?.personalInfo?.website ||
+              user.website ||
+              "",
+            linkedin:
+              linkedin ||
+              design?.sampleData?.personalInfo?.linkedin ||
+              user.linkedin ||
+              "",
+            x:
+              x ||
+              design?.sampleData?.personalInfo?.x ||
+              user.x ||
+              "",
+            profile: session.user.image,
+            professionalSummary:
+              professionalSummary ||
+              design?.sampleData?.summary ||
+              user.bio ||
+              "",
+            experiences:
+              experiences ||
+              design?.sampleData?.experience ||
+              [],
+            skills:
+              skills ||
+              design?.sampleData?.skills ||
+              [],
+            projects:
+              projects ||
+              design?.sampleData?.projects ||
+              [],
+            educations:
+              educations ||
+              design?.sampleData?.education ||
+              [],
+            thumbnailUrl: resumeTemplate.thumbnail,
+            isPublic: false,
+            completeness: 100,
+          },
+          include: { template: true },
+        });
+      } else {
+        // No template at all - create blank
+        resume = await prisma.resume.create({
+          data: {
+            userId: session.user.id,
+            title,
+            templateId: defaultTemplate?.id,
+            colorTheme: colorTheme || "#334155",
+            industry: industry || null,
+            regionalStandard: regionalStandard || null,
+            fullName: fullName || "",
+            jobTitle: jobTitle || "",
+            email: email || "",
+            phone: phone || "",
+            location: location || "",
+            website: website || "",
+            linkedin: linkedin || "",
+            x: x || user.x || "",
+            profile: "",
+            professionalSummary: professionalSummary || "",
+            experiences: experiences || [],
+            skills: skills || [],
+            projects: projects || [],
+            educations: educations || [],
+            completeness: 0,
+          },
+          include: { template: true },
+        });
+      }
     } else {
-      // Create resume with all data
+      // No templateId provided
       resume = await prisma.resume.create({
         data: {
           userId: session.user.id,
           title,
           templateId: defaultTemplate?.id,
-          colorTheme: colorTheme || "", // Default to Modern theme primary
+          colorTheme: colorTheme || "#334155",
           industry: industry || null,
           regionalStandard: regionalStandard || null,
-
-          // Personal info - prioritize body data, fallback to user data
           fullName: fullName || "",
           jobTitle: jobTitle || "",
           email: email || "",
@@ -178,19 +221,14 @@ export async function POST(req: NextRequest) {
           linkedin: linkedin || "",
           x: x || user.x || "",
           profile: "",
-
-          // Resume content
           professionalSummary: professionalSummary || "",
           experiences: experiences || [],
           skills: skills || [],
           projects: projects || [],
           educations: educations || [],
-
-          completeness: 0, // Will be calculated
+          completeness: 0,
         },
-        include: {
-          template: true,
-        },
+        include: { template: true },
       });
     }
 
@@ -208,18 +246,24 @@ export async function POST(req: NextRequest) {
     if (Array.isArray(resume.projects) && resume.projects.length > 0)
       completeness += 5;
 
-    // Update completeness
     await prisma.resume.update({
       where: { id: resume.id },
       data: { completeness: Math.min(completeness, 100) },
     });
 
-    // Generate PDF and thumbnail asynchronously (don't block the response)
     generateResumeAssets(resume.id).catch((error) => {
       console.error("Failed to generate resume assets:", error);
     });
 
-    return NextResponse.json(resume, { status: 201 });
+    // Standardized return: id + resumeId + resume for DX (handles both old and new clients)
+    return NextResponse.json(
+      {
+        id: resume.id,
+        resumeId: resume.id,
+        resume: resume,
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Create resume error:", error);
     return NextResponse.json(
@@ -228,10 +272,12 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
 export async function GET(req: NextRequest) {
+  const sessionHeaders = await headers();
   try {
     const session = await auth.api.getSession({
-      headers: await headers(),
+      headers: sessionHeaders,
     });
 
     if (!session || !session.user) {
@@ -272,7 +318,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// Helper function to generate PDF and thumbnail
+// Helper function to generate PDF and thumbnail - resilient version
 async function generateResumeAssets(resumeId: string) {
   try {
     const resume = await prisma.resume.findUnique({
@@ -284,7 +330,6 @@ async function generateResumeAssets(resumeId: string) {
       throw new Error("Resume not found");
     }
 
-    // Import generation functions
     const { generateResumePDF } = await import("@/lib/resume-pdf-generator");
     const { generateResumeThumbnail } = await import(
       "@/lib/thumbnail-generator"
@@ -293,32 +338,52 @@ async function generateResumeAssets(resumeId: string) {
 
     const fileUploadService = new FileUploadService();
 
-    // Generate PDF
-    const pdfBuffer = await generateResumePDF(resume);
-    const pdfPath = await fileUploadService.savePDF(
-      resume.userId,
-      resume.id,
-      pdfBuffer
-    );
+    let pdfPath: string | null = null;
+    let thumbnailPath: string | null = null;
 
-    // Generate thumbnail
-    const thumbnailBuffer = await generateResumeThumbnail(resume);
-    const thumbnailPath = await fileUploadService.saveThumbnail(
-      resume.userId,
-      resume.id,
-      thumbnailBuffer
-    );
+    // Generate PDF - don't fail whole process if PDF fails
+    try {
+      const pdfBuffer = await generateResumePDF(resume);
+      pdfPath = await fileUploadService.savePDF(
+        resume.userId,
+        resume.id,
+        pdfBuffer
+      );
+    } catch (pdfErr) {
+      console.error(`Failed to generate/save PDF for ${resumeId}:`, pdfErr);
+    }
 
-    // Update resume with thumbnail URL
-    await prisma.resume.update({
-      where: { id: resumeId },
-      data: { thumbnailUrl: thumbnailPath },
-    });
+    // Generate Thumbnail - resilient, uses SVG fallback if puppeteer fails
+    try {
+      const thumbnailBuffer = await generateResumeThumbnail(resume);
+      thumbnailPath = await fileUploadService.saveThumbnail(
+        resume.userId,
+        resume.id,
+        thumbnailBuffer
+      );
 
-    console.log(`Successfully generated assets for resume ${resumeId}`);
+      if (thumbnailPath) {
+        await prisma.resume.update({
+          where: { id: resumeId },
+          data: { thumbnailUrl: thumbnailPath },
+        });
+      }
+    } catch (thumbErr) {
+      console.error(`Failed to generate/save thumbnail for ${resumeId}:`, thumbErr);
+      // Set placeholder so UI doesn't show empty src
+      try {
+        await prisma.resume.update({
+          where: { id: resumeId },
+          data: { thumbnailUrl: "/place-holder.png" },
+        });
+      } catch {}
+    }
+
+    console.log(`Successfully generated assets for resume ${resumeId}`, { pdfPath, thumbnailPath });
     return { pdfPath, thumbnailPath };
   } catch (error) {
     console.error(`Error generating assets for resume ${resumeId}:`, error);
-    throw error;
+    // Don't throw - allow resume creation to succeed even if assets fail
+    return { pdfPath: null, thumbnailPath: "/place-holder.png" };
   }
 }
