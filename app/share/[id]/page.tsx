@@ -3,11 +3,12 @@ import { generateResumeHTMLFull } from "@/lib/resume-html-generator";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Download, Eye, Share2, ArrowLeft } from "lucide-react";
 
-export const dynamic = "force-dynamic";
-
 export default async function PublicSharePage({ params }: { params: Promise<{ id: string }> }) {
+  // Opt into dynamic rendering (per-request view tracking) – Next 16 cacheComponents
+  await connection();
   const { id } = await params;
 
   const resume = await prisma.resume.findUnique({

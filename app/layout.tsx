@@ -1,4 +1,5 @@
 import "@/app/globals.css";
+import { Suspense } from "react";
 import { QueryProvider } from "@/components/provider/quer-provider";
 import { ThemeProvider } from "@/components/provider/theme-provider";
 import { AnalyticsProvider } from "@/providers/PostHogProvider";
@@ -20,21 +21,25 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="bg-background text-foreground min-h-screen flex flex-col">
-        <AnalyticsProvider>
-          <NuqsAdapter>
-            <QueryProvider>
-              <ThemeProvider
-                attribute="class"
-                defaultTheme="system"
-                enableSystem
-                disableTransitionOnChange
-              >
-                <BetterAuthProvider>{children}</BetterAuthProvider>
-              </ThemeProvider>
-              <Toaster position="bottom-right" />
-            </QueryProvider>
-          </NuqsAdapter>
-        </AnalyticsProvider>
+        <Suspense>
+          <AnalyticsProvider>
+            <NuqsAdapter>
+              <QueryProvider>
+                <ThemeProvider
+                  attribute="class"
+                  defaultTheme="system"
+                  enableSystem
+                  disableTransitionOnChange
+                >
+                  <Suspense>
+                    <BetterAuthProvider>{children}</BetterAuthProvider>
+                  </Suspense>
+                </ThemeProvider>
+                <Toaster position="bottom-right" />
+              </QueryProvider>
+            </NuqsAdapter>
+          </AnalyticsProvider>
+        </Suspense>
       </body>
     </html>
   );

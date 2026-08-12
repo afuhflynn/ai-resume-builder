@@ -215,13 +215,18 @@ scripts/
 
 ### Unit Tests
 
-Unit tests are planned using **Vitest** for utilities and core logic.
+Unit tests use **Vitest** for utilities and core logic.
 
 ```bash
-pnpm test
+pnpm test          # run once
+pnpm test:watch    # watch mode
 ```
 
-(Implementation pending)
+Covered today:
+* `getTemplateSlug` – template slug resolution (12 templates, names, case-insensitivity, fallback)
+* `calculateCompleteness` – resume completeness scoring (core + extended sections, max cap)
+
+Add tests alongside new pure functions in `lib/` (`*.test.ts`).
 
 ### E2E Tests
 
