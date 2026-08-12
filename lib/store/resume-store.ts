@@ -22,6 +22,17 @@ const defaultResumeData: ResumeData = {
   education: [],
   skills: [],
   projects: [],
+  certifications: [],
+  leadership: [],
+  references: [],
+  portfolioLinks: [],
+  designConfig: {
+    glassEnabled: false,
+    layout: "single_column",
+    colorScheme: "color",
+    fontFamily: "Inter",
+    accentColor: "#334155",
+  },
   title: "",
 };
 
@@ -52,6 +63,21 @@ interface ResumeState {
   addProject: () => void;
   updateProject: (id: string, data: Partial<ResumeData["projects"][0]>) => void;
   removeProject: (id: string) => void;
+  addCertification: () => void;
+  updateCertification: (id: string, data: Partial<ResumeData["certifications"][0]>) => void;
+  removeCertification: (id: string) => void;
+  addLeadership: () => void;
+  updateLeadership: (id: string, data: Partial<ResumeData["leadership"][0]>) => void;
+  removeLeadership: (id: string) => void;
+  addReference: () => void;
+  updateReference: (id: string, data: Partial<ResumeData["references"][0]>) => void;
+  removeReference: (id: string) => void;
+  addPortfolioLink: () => void;
+  updatePortfolioLink: (id: string, data: Partial<ResumeData["portfolioLinks"][0]>) => void;
+  removePortfolioLink: (id: string) => void;
+  updateDesignConfig: (config: Partial<NonNullable<ResumeData["designConfig"]>>) => void;
+  updateIndustry: (industry: string | null) => void;
+  updateRegionalStandard: (standard: string | null) => void;
   updateTemplate: (templateId: ResumeData["templateId"]) => void;
   updateThemeColor: (color: string) => void;
   saveResume: (id: string, data: ResumeData) => Promise<Resume | null>;
@@ -221,6 +247,136 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
       },
     })),
 
+  addCertification: () => {
+    const newItem: Certification = {
+      id: crypto.randomUUID(),
+      name: "",
+      issuer: "",
+      date: "",
+      url: "",
+      description: "",
+    };
+    set((state) => ({
+      resumeData: { ...state.resumeData, certifications: [...(state.resumeData.certifications || []), newItem] },
+    }));
+  },
+  updateCertification: (id, data) =>
+    set((state) => ({
+      resumeData: {
+        ...state.resumeData,
+        certifications: (state.resumeData.certifications || []).map((c) => (c.id === id ? { ...c, ...data } : c)),
+      },
+    })),
+  removeCertification: (id) =>
+    set((state) => ({
+      resumeData: {
+        ...state.resumeData,
+        certifications: (state.resumeData.certifications || []).filter((c) => c.id !== id),
+      },
+    })),
+
+  addLeadership: () => {
+    const newItem: Leadership = {
+      id: crypto.randomUUID(),
+      role: "",
+      organization: "",
+      startDate: "",
+      endDate: "",
+      current: false,
+      description: "",
+      location: "",
+    };
+    set((state) => ({
+      resumeData: { ...state.resumeData, leadership: [...(state.resumeData.leadership || []), newItem] },
+    }));
+  },
+  updateLeadership: (id, data) =>
+    set((state) => ({
+      resumeData: {
+        ...state.resumeData,
+        leadership: (state.resumeData.leadership || []).map((l) => (l.id === id ? { ...l, ...data } : l)),
+      },
+    })),
+  removeLeadership: (id) =>
+    set((state) => ({
+      resumeData: {
+        ...state.resumeData,
+        leadership: (state.resumeData.leadership || []).filter((l) => l.id !== id),
+      },
+    })),
+
+  addReference: () => {
+    const newItem: Reference = {
+      id: crypto.randomUUID(),
+      name: "",
+      title: "",
+      company: "",
+      email: "",
+      phone: "",
+      relationship: "",
+    };
+    set((state) => ({
+      resumeData: { ...state.resumeData, references: [...(state.resumeData.references || []), newItem] },
+    }));
+  },
+  updateReference: (id, data) =>
+    set((state) => ({
+      resumeData: {
+        ...state.resumeData,
+        references: (state.resumeData.references || []).map((r) => (r.id === id ? { ...r, ...data } : r)),
+      },
+    })),
+  removeReference: (id) =>
+    set((state) => ({
+      resumeData: {
+        ...state.resumeData,
+        references: (state.resumeData.references || []).filter((r) => r.id !== id),
+      },
+    })),
+
+  addPortfolioLink: () => {
+    const newItem: PortfolioLink = {
+      id: crypto.randomUUID(),
+      label: "",
+      url: "",
+    };
+    set((state) => ({
+      resumeData: { ...state.resumeData, portfolioLinks: [...(state.resumeData.portfolioLinks || []), newItem] },
+    }));
+  },
+  updatePortfolioLink: (id, data) =>
+    set((state) => ({
+      resumeData: {
+        ...state.resumeData,
+        portfolioLinks: (state.resumeData.portfolioLinks || []).map((p) => (p.id === id ? { ...p, ...data } : p)),
+      },
+    })),
+  removePortfolioLink: (id) =>
+    set((state) => ({
+      resumeData: {
+        ...state.resumeData,
+        portfolioLinks: (state.resumeData.portfolioLinks || []).filter((p) => p.id !== id),
+      },
+    })),
+
+  updateDesignConfig: (config) =>
+    set((state) => ({
+      resumeData: {
+        ...state.resumeData,
+        designConfig: { ...(state.resumeData.designConfig || {}), ...config } as any,
+      },
+    })),
+
+  updateIndustry: (industry) =>
+    set((state) => ({
+      resumeData: { ...state.resumeData, industry },
+    })),
+
+  updateRegionalStandard: (regionalStandard) =>
+    set((state) => ({
+      resumeData: { ...state.resumeData, regionalStandard },
+    })),
+
   updateTemplate: (templateId) =>
     set((state) => ({
       resumeData: { ...state.resumeData, templateId },
@@ -228,7 +384,7 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
 
   updateThemeColor: (themeColor) =>
     set((state) => ({
-      resumeData: { ...state.resumeData, themeColor },
+      resumeData: { ...state.resumeData, themeColor, designConfig: { ...(state.resumeData.designConfig || {}), accentColor: themeColor } as any },
     })),
 
   setResumeData: (data) => set({ resumeData: data }),
@@ -241,13 +397,17 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
 
       const calculateCompleteness = (data: ResumeData) => {
         let score = 0;
-        if (data.personalInfo.fullName) score += 20;
-        if (data.personalInfo.email) score += 10;
-        if (data.summary) score += 15;
-        if (data.experience.length > 0) score += 25;
-        if (data.education.length > 0) score += 15;
+        if (data.personalInfo.fullName) score += 15;
+        if (data.personalInfo.email) score += 5;
+        if (data.summary) score += 10;
+        if (data.experience.length > 0) score += 20;
+        if (data.education.length > 0) score += 10;
         if (data.skills.length > 0) score += 10;
         if (data.projects.length > 0) score += 5;
+        if ((data.certifications?.length || 0) > 0) score += 5;
+        if ((data.leadership?.length || 0) > 0) score += 5;
+        if ((data.references?.length || 0) > 0) score += 5;
+        if ((data.portfolioLinks?.length || 0) > 0) score += 5;
         return Math.min(score, 100);
       };
 
@@ -268,6 +428,11 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
         skills: data.skills,
         projects: data.projects,
         educations: data.education,
+        certifications: data.certifications || [],
+        leadership: data.leadership || [],
+        references: data.references || [],
+        portfolioLinks: data.portfolioLinks || [],
+        designConfig: data.designConfig || {},
         completeness: calculateCompleteness(data),
         templateId: data.templateId,
         colorTheme: data.themeColor,
@@ -346,6 +511,11 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
           },
           themeColor: data.colorTheme || "#334155",
           projects: (data.projects as unknown as Project[]) || [],
+          certifications: (data.certifications as any) || [],
+          leadership: (data.leadership as any) || [],
+          references: (data.references as any) || [],
+          portfolioLinks: (data.portfolioLinks as any) || [],
+          designConfig: (data.designConfig as any) || { glassEnabled: false, layout: "single_column", colorScheme: "color" },
           summary: data.professionalSummary || "",
           title: data.title,
           template: data.template,

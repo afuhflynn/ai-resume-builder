@@ -43,6 +43,13 @@ export async function POST(req: NextRequest) {
       skills,
       projects,
       educations,
+      certifications,
+      leadership,
+      references,
+      portfolioLinks,
+      designConfig,
+      format,
+      isBlackWhite,
       colorTheme,
     } = body;
     if (!title) {
@@ -167,6 +174,13 @@ export async function POST(req: NextRequest) {
               educations ||
               design?.sampleData?.education ||
               [],
+            certifications: certifications || [],
+            leadership: leadership || [],
+            references: references || [],
+            portfolioLinks: portfolioLinks || [],
+            designConfig: designConfig || { glassEnabled: false, layout: "single_column", colorScheme: "color" },
+            format: format || templateId || "modern",
+            isBlackWhite: isBlackWhite || false,
             thumbnailUrl: resumeTemplate.thumbnail,
             isPublic: false,
             completeness: 100,
@@ -197,6 +211,13 @@ export async function POST(req: NextRequest) {
             skills: skills || [],
             projects: projects || [],
             educations: educations || [],
+            certifications: certifications || [],
+            leadership: leadership || [],
+            references: references || [],
+            portfolioLinks: portfolioLinks || [],
+            designConfig: designConfig || {},
+            format: format || "modern",
+            isBlackWhite: isBlackWhite || false,
             completeness: 0,
           },
           include: { template: true },
@@ -226,25 +247,32 @@ export async function POST(req: NextRequest) {
           skills: skills || [],
           projects: projects || [],
           educations: educations || [],
+          certifications: certifications || [],
+          leadership: leadership || [],
+          references: references || [],
+          portfolioLinks: portfolioLinks || [],
+          designConfig: designConfig || {},
+          format: format || "modern",
+          isBlackWhite: isBlackWhite || false,
           completeness: 0,
         },
         include: { template: true },
       });
     }
 
-    // Calculate completeness
+    // Calculate completeness – expanded
     let completeness = 0;
-    if (resume.fullName) completeness += 20;
-    if (resume.email) completeness += 10;
-    if (resume.professionalSummary) completeness += 15;
-    if (Array.isArray(resume.experiences) && resume.experiences.length > 0)
-      completeness += 25;
-    if (Array.isArray(resume.educations) && resume.educations.length > 0)
-      completeness += 15;
-    if (Array.isArray(resume.skills) && resume.skills.length > 0)
-      completeness += 10;
-    if (Array.isArray(resume.projects) && resume.projects.length > 0)
-      completeness += 5;
+    if (resume.fullName) completeness += 15;
+    if (resume.email) completeness += 5;
+    if (resume.professionalSummary) completeness += 10;
+    if (Array.isArray(resume.experiences) && resume.experiences.length > 0) completeness += 20;
+    if (Array.isArray(resume.educations) && resume.educations.length > 0) completeness += 10;
+    if (Array.isArray(resume.skills) && resume.skills.length > 0) completeness += 10;
+    if (Array.isArray(resume.projects) && resume.projects.length > 0) completeness += 5;
+    if (Array.isArray((resume as any).certifications) && (resume as any).certifications.length > 0) completeness += 5;
+    if (Array.isArray((resume as any).leadership) && (resume as any).leadership.length > 0) completeness += 5;
+    if (Array.isArray((resume as any).references) && (resume as any).references.length > 0) completeness += 5;
+    if (Array.isArray((resume as any).portfolioLinks) && (resume as any).portfolioLinks.length > 0) completeness += 5;
 
     await prisma.resume.update({
       where: { id: resume.id },
