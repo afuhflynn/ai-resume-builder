@@ -10,7 +10,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Plus, Trash2 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Plus, Trash2, Sparkles, Award, Users, Link2, Briefcase } from "lucide-react";
 import { AIEnhancer } from "./AIEnhancer";
 import { useResumeStore } from "@/lib/store/resume-store";
 
@@ -31,6 +32,19 @@ export function ResumeEditor() {
     addProject,
     updateProject,
     removeProject,
+    addCertification,
+    updateCertification,
+    removeCertification,
+    addLeadership,
+    updateLeadership,
+    removeLeadership,
+    addReference,
+    updateReference,
+    removeReference,
+    addPortfolioLink,
+    updatePortfolioLink,
+    removePortfolioLink,
+    updateDesignConfig,
   } = useResumeStore();
 
   return (
@@ -44,8 +58,69 @@ export function ResumeEditor() {
           "education",
           "skills",
           "projects",
+          "design",
         ]}
       >
+        {/* Design Config – Glass Toggle etc */}
+        <AccordionItem value="design">
+          <AccordionTrigger className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4" /> Design • Glass Toggle • Layout
+          </AccordionTrigger>
+          <AccordionContent className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex items-center justify-between border rounded-lg p-3">
+                <div>
+                  <Label>Glassmorphism</Label>
+                  <p className="text-[11px] text-muted-foreground">Toggle glass cards across all templates (Q2)</p>
+                </div>
+                <Switch
+                  checked={!!(resumeData as any).designConfig?.glassEnabled}
+                  onCheckedChange={(v) => updateDesignConfig({ glassEnabled: v })}
+                />
+              </div>
+              <div className="flex items-center justify-between border rounded-lg p-3">
+                <div>
+                  <Label>Black & White (ATS)</Label>
+                  <p className="text-[11px] text-muted-foreground">Forces ATS scannable monochrome</p>
+                </div>
+                <Switch
+                  checked={!!(resumeData as any).designConfig?.isBlackWhite || !!(resumeData as any).designConfig?.colorScheme?.includes("black")}
+                  onCheckedChange={(v) => updateDesignConfig({ colorScheme: v ? "black_white" : "color", isBlackWhite: v } as any)}
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <Label>Layout</Label>
+                <select
+                  value={(resumeData as any).designConfig?.layout || "single_column"}
+                  onChange={(e) => updateDesignConfig({ layout: e.target.value as any })}
+                  className="w-full border rounded px-2 py-1.5 text-sm"
+                >
+                  <option value="single_column">Single Column</option>
+                  <option value="two_column">Two Column</option>
+                  <option value="timeline">Timeline</option>
+                  <option value="infographic">Infographic</option>
+                </select>
+              </div>
+              <div className="space-y-1">
+                <Label>Font Family</Label>
+                <select
+                  value={(resumeData as any).designConfig?.fontFamily || "Inter"}
+                  onChange={(e) => updateDesignConfig({ fontFamily: e.target.value })}
+                  className="w-full border rounded px-2 py-1.5 text-sm"
+                >
+                  <option value="Inter">Inter – Modern</option>
+                  <option value="Georgia">Georgia – Professional/UNESCO</option>
+                  <option value="Courier">Courier – Technical</option>
+                  <option value="Lora">Lora – Academic</option>
+                </select>
+              </div>
+            </div>
+            <p className="text-[11px] text-muted-foreground">Glass toggle works across all 12 templates – glass cards with backdrop-blur. Layout toggle affects HTML PDF WYSIWYG.</p>
+          </AccordionContent>
+        </AccordionItem>
+
         {/* Personal Info */}
         <AccordionItem value="personal-info">
           <AccordionTrigger>Personal Information</AccordionTrigger>
@@ -474,6 +549,80 @@ export function ResumeEditor() {
             >
               <Plus className="h-4 w-4 mr-2" /> Add Education
             </Button>
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* Certifications – UNESCO */}
+        <AccordionItem value="certifications">
+          <AccordionTrigger className="flex items-center gap-2"><Award className="h-4 w-4" /> Certifications</AccordionTrigger>
+          <AccordionContent className="space-y-4">
+            {(resumeData as any).certifications?.map((cert: any) => (
+              <div key={cert.id} className="border rounded-lg p-4 space-y-3 relative group">
+                <Button variant="ghost" size="icon" className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 text-destructive" onClick={() => removeCertification(cert.id)}><Trash2 className="h-4 w-4" /></Button>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1"><Label>Name</Label><Input value={cert.name} onChange={(e) => updateCertification(cert.id, { name: e.target.value })} placeholder="AWS Certified" /></div>
+                  <div className="space-y-1"><Label>Issuer</Label><Input value={cert.issuer} onChange={(e) => updateCertification(cert.id, { issuer: e.target.value })} placeholder="Amazon" /></div>
+                  <div className="space-y-1"><Label>Date</Label><Input value={cert.date} onChange={(e) => updateCertification(cert.id, { date: e.target.value })} placeholder="2023" /></div>
+                  <div className="space-y-1"><Label>URL</Label><Input value={cert.url} onChange={(e) => updateCertification(cert.id, { url: e.target.value })} placeholder="https://..." /></div>
+                </div>
+                <div className="space-y-1"><Label>Description</Label><Textarea value={cert.description || ""} onChange={(e) => updateCertification(cert.id, { description: e.target.value })} placeholder="Credential details" className="min-h-[60px]" /></div>
+              </div>
+            ))}
+            <Button variant="outline" className="w-full border-dashed" onClick={addCertification}><Plus className="h-4 w-4 mr-2" /> Add Certification</Button>
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* Leadership */}
+        <AccordionItem value="leadership">
+          <AccordionTrigger className="flex items-center gap-2"><Briefcase className="h-4 w-4" /> Leadership & Activities</AccordionTrigger>
+          <AccordionContent className="space-y-4">
+            {(resumeData as any).leadership?.map((lead: any) => (
+              <div key={lead.id} className="border rounded-lg p-4 space-y-3 relative group">
+                <Button variant="ghost" size="icon" className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 text-destructive" onClick={() => removeLeadership(lead.id)}><Trash2 className="h-4 w-4" /></Button>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1"><Label>Role</Label><Input value={lead.role} onChange={(e) => updateLeadership(lead.id, { role: e.target.value })} placeholder="President, Volunteer" /></div>
+                  <div className="space-y-1"><Label>Organization</Label><Input value={lead.organization} onChange={(e) => updateLeadership(lead.id, { organization: e.target.value })} placeholder="Red Cross, IEEE" /></div>
+                  <div className="space-y-1"><Label>Start</Label><Input value={lead.startDate} onChange={(e) => updateLeadership(lead.id, { startDate: e.target.value })} placeholder="2020" /></div>
+                  <div className="space-y-1"><Label>End</Label><Input value={lead.endDate} onChange={(e) => updateLeadership(lead.id, { endDate: e.target.value })} placeholder="Present" /></div>
+                </div>
+                <div className="space-y-1"><Label>Description</Label><Textarea value={lead.description} onChange={(e) => updateLeadership(lead.id, { description: e.target.value })} placeholder="Leadership impact, metrics" className="min-h-[60px]" /></div>
+              </div>
+            ))}
+            <Button variant="outline" className="w-full border-dashed" onClick={addLeadership}><Plus className="h-4 w-4 mr-2" /> Add Leadership</Button>
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* References */}
+        <AccordionItem value="references">
+          <AccordionTrigger className="flex items-center gap-2"><Users className="h-4 w-4" /> References</AccordionTrigger>
+          <AccordionContent className="space-y-4">
+            {(resumeData as any).references?.map((ref: any) => (
+              <div key={ref.id} className="border rounded-lg p-4 space-y-3 relative group">
+                <Button variant="ghost" size="icon" className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 text-destructive" onClick={() => removeReference(ref.id)}><Trash2 className="h-4 w-4" /></Button>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1"><Label>Name</Label><Input value={ref.name} onChange={(e) => updateReference(ref.id, { name: e.target.value })} placeholder="Dr. Jane Smith" /></div>
+                  <div className="space-y-1"><Label>Title</Label><Input value={ref.title} onChange={(e) => updateReference(ref.id, { title: e.target.value })} placeholder="Engineering Manager" /></div>
+                  <div className="space-y-1"><Label>Company</Label><Input value={ref.company} onChange={(e) => updateReference(ref.id, { company: e.target.value })} placeholder="Acme Corp" /></div>
+                  <div className="space-y-1"><Label>Email</Label><Input value={ref.email} onChange={(e) => updateReference(ref.id, { email: e.target.value })} placeholder="ref@example.com" /></div>
+                </div>
+              </div>
+            ))}
+            <Button variant="outline" className="w-full border-dashed" onClick={addReference}><Plus className="h-4 w-4 mr-2" /> Add Reference</Button>
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* Portfolio Links */}
+        <AccordionItem value="portfolio">
+          <AccordionTrigger className="flex items-center gap-2"><Link2 className="h-4 w-4" /> Portfolio Links</AccordionTrigger>
+          <AccordionContent className="space-y-4">
+            {(resumeData as any).portfolioLinks?.map((link: any) => (
+              <div key={link.id} className="flex gap-2 items-center border rounded p-2">
+                <Input value={link.label} onChange={(e) => updatePortfolioLink(link.id, { label: e.target.value })} placeholder="GitHub, Portfolio, Behance" className="flex-1" />
+                <Input value={link.url} onChange={(e) => updatePortfolioLink(link.id, { url: e.target.value })} placeholder="https://..." className="flex-1" />
+                <Button variant="ghost" size="icon" className="text-destructive" onClick={() => removePortfolioLink(link.id)}><Trash2 className="h-4 w-4" /></Button>
+              </div>
+            ))}
+            <Button variant="outline" className="w-full border-dashed" onClick={addPortfolioLink}><Plus className="h-4 w-4 mr-2" /> Add Portfolio Link</Button>
           </AccordionContent>
         </AccordionItem>
       </Accordion>
