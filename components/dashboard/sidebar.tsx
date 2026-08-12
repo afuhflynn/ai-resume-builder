@@ -9,10 +9,10 @@ import {
 } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
 import {
+  Briefcase,
   CreditCard,
   FileText,
   LayoutDashboard,
-  Plus,
   Settings,
   Sparkles,
 } from "lucide-react";
@@ -25,6 +25,7 @@ export const DashboardSidebar = () => {
   const navigation = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { name: "My Resumes", href: "/resumes", icon: FileText },
+    { name: "Job Tracker", href: "/jobs", icon: Briefcase },
     { name: "Cover Letters", href: "/cover-letter", icon: Sparkles },
     { name: "Billing", href: "/billing", icon: CreditCard },
     { name: "Settings", href: "/settings", icon: Settings },
