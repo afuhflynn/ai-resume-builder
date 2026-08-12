@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
-import { generateResumePDF } from "@/lib/resume-pdf-generator";
+import { generateResumePDFWYSIWYG } from "@/lib/resume-pdf-service";
 
 export async function GET(
   req: NextRequest,
@@ -34,8 +34,8 @@ export async function GET(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Generate PDF with same hardening as download
-    const pdfBuffer = await generateResumePDF(resume);
+    // Generate WYSIWYG PDF (same HTML as web preview)
+    const pdfBuffer = await generateResumePDFWYSIWYG(resume);
 
     return new NextResponse(new Uint8Array(pdfBuffer), {
       headers: {

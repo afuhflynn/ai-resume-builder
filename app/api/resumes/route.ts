@@ -330,9 +330,8 @@ async function generateResumeAssets(resumeId: string) {
       throw new Error("Resume not found");
     }
 
-    const { generateResumePDF } = await import("@/lib/resume-pdf-generator");
-    const { generateResumeThumbnail } = await import(
-      "@/lib/thumbnail-generator"
+    const { generateResumePDFWYSIWYG, generateResumeThumbnailWYSIWYG } = await import(
+      "@/lib/resume-pdf-service"
     );
     const { FileUploadService } = await import("@/lib/file-upload-service");
 
@@ -341,21 +340,21 @@ async function generateResumeAssets(resumeId: string) {
     let pdfPath: string | null = null;
     let thumbnailPath: string | null = null;
 
-    // Generate PDF - don't fail whole process if PDF fails
+    // Generate WYSIWYG PDF – true pixel-perfect via Puppeteer HTML
     try {
-      const pdfBuffer = await generateResumePDF(resume);
+      const pdfBuffer = await generateResumePDFWYSIWYG(resume);
       pdfPath = await fileUploadService.savePDF(
         resume.userId,
         resume.id,
         pdfBuffer
       );
     } catch (pdfErr) {
-      console.error(`Failed to generate/save PDF for ${resumeId}:`, pdfErr);
+      console.error(`Failed to generate/save WYSIWYG PDF for ${resumeId}:`, pdfErr);
     }
 
-    // Generate Thumbnail - resilient, uses SVG fallback if puppeteer fails
+    // Generate Thumbnail WYSIWYG – same HTML source for consistency
     try {
-      const thumbnailBuffer = await generateResumeThumbnail(resume);
+      const thumbnailBuffer = await generateResumeThumbnailWYSIWYG(resume);
       thumbnailPath = await fileUploadService.saveThumbnail(
         resume.userId,
         resume.id,
