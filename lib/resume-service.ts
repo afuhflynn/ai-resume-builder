@@ -1,7 +1,6 @@
 import { FileUploadService } from "./file-upload-service";
 import { prisma } from "./prisma";
-import { generateResumePDF } from "./resume-pdf-generator";
-import { generateResumeThumbnail } from "./thumbnail-generator";
+import { generateResumePDFWYSIWYG, generateResumeThumbnailWYSIWYG } from "./resume-pdf-service";
 import { Resume, Prisma } from "@prisma/client";
 
 const fileUploadService = new FileUploadService();
@@ -22,16 +21,16 @@ export class ResumeService {
     }
 
     try {
-      // Generate PDF
-      const pdfBuffer = await generateResumePDF(resume);
+      // Generate WYSIWYG PDF + thumbnail from same HTML (true pixel-perfect)
+      const pdfBuffer = await generateResumePDFWYSIWYG(resume);
       const pdfPath = await fileUploadService.savePDF(
         resume.userId,
         resume.id,
         pdfBuffer
       );
 
-      // Generate thumbnail
-      const thumbnailBuffer = await generateResumeThumbnail(resume);
+      // Thumbnail from same source
+      const thumbnailBuffer = await generateResumeThumbnailWYSIWYG(resume);
       const thumbnailPath = await fileUploadService.saveThumbnail(
         resume.userId,
         resume.id,

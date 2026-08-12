@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
-import { generateResumePDF } from "@/lib/resume-pdf-generator";
+import { generateResumePDFWYSIWYG } from "@/lib/resume-pdf-service";
 
 export async function GET(
   req: NextRequest,
@@ -34,8 +34,8 @@ export async function GET(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Generate PDF on-the-fly with improved stability
-    const pdfBuffer = await generateResumePDF(resume);
+    // Generate PDF WYSIWYG – true pixel-perfect via Puppeteer HTML (same as preview)
+    const pdfBuffer = await generateResumePDFWYSIWYG(resume);
 
     // Sanitize filename to avoid header injection / broken names
     const safeName = (resume.fullName || "resume")

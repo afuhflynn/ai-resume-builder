@@ -4,8 +4,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
 import { FileUploadService } from "@/lib/file-upload-service";
-import { generateResumePDF } from "@/lib/resume-pdf-generator";
-import { generateResumeThumbnail } from "@/lib/thumbnail-generator";
+import { generateResumePDFWYSIWYG, generateResumeThumbnailWYSIWYG } from "@/lib/resume-pdf-service";
 
 export async function POST(
   req: NextRequest,
@@ -36,16 +35,16 @@ export async function POST(
 
     const fileUploadService = new FileUploadService();
 
-    // Generate PDF
-    const pdfBuffer = await generateResumePDF(resume);
+    // Generate WYSIWYG PDF + thumbnail from same HTML (pixel-perfect)
+    const pdfBuffer = await generateResumePDFWYSIWYG(resume);
     const pdfPath = await fileUploadService.savePDF(
       resume.userId,
       resume.id,
       pdfBuffer
     );
 
-    // Generate thumbnail
-    const thumbnailBuffer = await generateResumeThumbnail(resume);
+    // Generate thumbnail WYSIWYG – same source as PDF for consistency
+    const thumbnailBuffer = await generateResumeThumbnailWYSIWYG(resume);
     const thumbnailPath = await fileUploadService.saveThumbnail(
       resume.userId,
       resume.id,
