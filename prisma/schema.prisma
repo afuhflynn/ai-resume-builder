@@ -46,6 +46,7 @@ model User {
 
   teamMemberships TeamMember[]
   couponsUsed     CouponUsage[]
+  jobApplications JobApplication[]
 
   @@unique([id])
   @@index([email, id])
@@ -189,18 +190,31 @@ model Resume {
   skills              Json[]
   projects            Json[]
   educations          Json[]
+  // Extended sections – UNESCO, real-world completeness
+  certifications      Json[]          @default([])
+  leadership          Json[]          @default([])
+  references          Json[]          @default([])
+  portfolioLinks      Json[]          @default([])
+  // Design config – glass toggle, layout, color scheme, font, etc per Q2
+  designConfig        Json?
+  format              String? // template slug copy for analytics
+  viewCount           Int             @default(0)
+  qrEnabled           Boolean         @default(false)
+  isBlackWhite        Boolean         @default(false)
 
   // completely optional and fancy
   profile String?
 
-  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  template    ResumeTemplate? @relation(fields: [templateId], references: [id])
-  uploadFiles UploadFile[]
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template        ResumeTemplate?  @relation(fields: [templateId], references: [id])
+  uploadFiles     UploadFile[]
+  jobApplications JobApplication[]
 
   @@index([userId])
   @@index([templateId])
   @@index([industry])
   @@index([regionalStandard])
+  @@index([viewCount])
 }
 
 model ResumeVersion {
@@ -370,4 +384,34 @@ model Workspace {
   team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   @@index([teamId])
+}
+
+model JobApplication {
+  id            String   @id @default(cuid())
+  userId        String
+  resumeId      String?
+  company       String
+  position      String
+  status        String // Applied | Interviewing | Offer | Rejected | Accepted | Withdrawn
+  interviewDate DateTime?
+  contacts      Json[]   @default([])
+  priority      String? // Low | Medium | High
+  salaryMin     Int?
+  salaryMax     Int?
+  salaryRange   String?
+  currency      String?
+  location      String?
+  notes         String?  @db.Text
+  appliedDate   DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume Resume? @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([resumeId])
+  @@index([status])
+  @@index([priority])
+  @@index([company])
 }

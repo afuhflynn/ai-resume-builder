@@ -64,6 +64,54 @@ export const resumeSchema = z.object({
       })
     )
     .default([]),
+  certifications: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        name: z.string().default(""),
+        issuer: z.string().default(""),
+        date: z.string().default(""),
+        url: z.string().default(""),
+        description: z.string().default(""),
+      })
+    )
+    .default([]),
+  leadership: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        role: z.string().default(""),
+        organization: z.string().default(""),
+        startDate: z.string().default(""),
+        endDate: z.string().default(""),
+        current: z.boolean().default(false),
+        description: z.string().default(""),
+        location: z.string().default(""),
+      })
+    )
+    .default([]),
+  references: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        name: z.string().default(""),
+        title: z.string().default(""),
+        company: z.string().default(""),
+        email: z.string().default(""),
+        phone: z.string().default(""),
+        relationship: z.string().default(""),
+      })
+    )
+    .default([]),
+  portfolioLinks: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        label: z.string().default(""),
+        url: z.string().default(""),
+      })
+    )
+    .default([]),
 });
 
 export const optimizeForATSSchema = z.object({

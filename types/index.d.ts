@@ -7,6 +7,10 @@ type TemplateId =
   | "executive"
   | "technical"
   | "academic"
+  | "unesco"
+  | "timeline"
+  | "infographic"
+  | "ats-scannable"
   | "enhanced"
   | (string & {}); // Allow DB cuid as well as known slugs for backward compat
 
@@ -62,6 +66,52 @@ interface Education {
   description: string;
 }
 
+interface Certification {
+  id: string;
+  name: string;
+  issuer: string;
+  date: string;
+  url?: string;
+  description?: string;
+}
+
+interface Leadership {
+  id: string;
+  role: string;
+  organization: string;
+  startDate: string;
+  endDate: string;
+  current: boolean;
+  description: string;
+  location?: string;
+}
+
+interface Reference {
+  id: string;
+  name: string;
+  title: string;
+  company: string;
+  email: string;
+  phone?: string;
+  relationship?: string;
+}
+
+interface PortfolioLink {
+  id: string;
+  label: string;
+  url: string;
+}
+
+interface DesignConfig {
+  glassEnabled?: boolean;
+  layout?: "single_column" | "two_column" | "timeline" | "infographic";
+  colorScheme?: "color" | "black_white";
+  fontFamily?: string;
+  accentColor?: string;
+  isBlackWhite?: boolean;
+  format?: string;
+}
+
 interface ResumeData {
   templateId: TemplateId;
   themeColor: string;
@@ -73,6 +123,13 @@ interface ResumeData {
   education: Education[];
   skills: Skill[];
   projects: Project[];
+  certifications: Certification[];
+  leadership: Leadership[];
+  references: Reference[];
+  portfolioLinks: PortfolioLink[];
+  designConfig?: DesignConfig;
+  isBlackWhite?: boolean;
+  viewCount?: number;
   title: string;
   template?: ResumeTemplate;
 }
