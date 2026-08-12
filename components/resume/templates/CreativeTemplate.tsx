@@ -47,7 +47,7 @@ export function CreativeTemplate({
                 <Mail className="h-3.5 w-3.5" />
               </div>
               <a
-                href={`tel:${personalInfo.email}`}
+                href={`mailto:${personalInfo.email}`}
                 className="hover:underline text-sm break-all"
               >
                 {personalInfo.email}
@@ -81,7 +81,13 @@ export function CreativeTemplate({
                 <Linkedin className="h-3.5 w-3.5" />
               </div>
               <a
-                href={`tel:${personalInfo.linkedin}`}
+                href={
+                  personalInfo.linkedin.startsWith("http")
+                    ? personalInfo.linkedin
+                    : `https://${personalInfo.linkedin}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
                 className="hover:underline text-sm"
               >
                 {personalInfo.linkedin.replace(

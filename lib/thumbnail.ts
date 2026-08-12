@@ -35,18 +35,23 @@ export async function generateResumeThumbnail(
       resumeData?.personalInfo?.jobTitle || ""
     );
 
-    const fileName = `${resumeId}-${Date.now()}.png`;
+    // Detect actual mime from buffer (SVG vs PNG)
+    const head = thumbnailBuffer.slice(0, 200).toString().toLowerCase();
+    const isSvg = head.includes("<svg");
+    const mime = isSvg ? "image/svg+xml" : "image/png";
+    const ext = isSvg ? "svg" : "png";
+    const fileName = `${resumeId}-${Date.now()}.${ext}`;
     try {
       const thumbnailUrl = await uploadToMinio(
         thumbnailBuffer,
         fileName,
-        "image/png",
+        mime,
         "thumbnails"
       );
       return thumbnailUrl;
     } catch (minioError) {
-      console.warn("MinIO upload failed, falling back to placeholder:", minioError);
-      // If MinIO unavailable (local dev without docker), return placeholder
+      console.warn("MinIO upload failed, returning placeholder but will retry later:", minioError);
+      // Return placeholder but allow regeneration later (see shouldRegenerateThumbnail)
       return "/place-holder.png";
     }
   } catch (error) {
@@ -143,10 +148,11 @@ export function shouldRegenerateThumbnail(
     return true;
   }
 
-  // Don't regenerate if using placeholder (save resources)
-  if (existingThumbnail === "/place-holder.png") {
-    return false;
+  // Regenerate if using placeholder – placeholder should NOT stick forever
+  if (existingThumbnail === "/place-holder.png" || existingThumbnail === "/place-holder.png") {
+    return true;
   }
 
+  // No change otherwise
   return false;
 }

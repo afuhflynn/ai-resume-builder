@@ -22,13 +22,13 @@ export async function GET() {
       },
     });
 
-    // Sanitize thumbnails: replace missing /templates/* paths with placeholder
+    // Keep real thumbnails if present, fallback only when missing/empty
+    // Previously this forced /templates/* to placeholder – now we allow real assets
     const sanitized = templates.map((t) => ({
       ...t,
-      thumbnail:
-        t.thumbnail && t.thumbnail.startsWith("/templates/")
-          ? "/place-holder.png"
-          : t.thumbnail || "/place-holder.png",
+      thumbnail: t.thumbnail && t.thumbnail.trim() !== "" ? t.thumbnail : "/place-holder.png",
+      // All free initially per product decision Q7
+      isPremium: false,
     }));
 
     return NextResponse.json(sanitized);

@@ -34,18 +34,23 @@ export async function GET(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Generate PDF on-the-fly
+    // Generate PDF on-the-fly with improved stability
     const pdfBuffer = await generateResumePDF(resume);
 
-    const filename = `${resume.fullName || "resume"}-${
-      new Date().toISOString().split("T")[0]
-    }.pdf`;
+    // Sanitize filename to avoid header injection / broken names
+    const safeName = (resume.fullName || "resume")
+      .replace(/[^a-z0-9 _-]/gi, "")
+      .trim()
+      .replace(/\s+/g, "_")
+      .slice(0, 50) || "resume";
+    const filename = `${safeName}-${new Date().toISOString().split("T")[0]}.pdf`;
 
     return new NextResponse(new Uint8Array(pdfBuffer), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Content-Disposition": `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
         "Cache-Control": "no-cache",
+        "Content-Length": String(pdfBuffer.length),
       },
     });
   } catch (error) {

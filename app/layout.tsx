@@ -1,7 +1,8 @@
 import "@/app/globals.css";
 import { QueryProvider } from "@/components/provider/quer-provider";
 import { ThemeProvider } from "@/components/provider/theme-provider";
-import { AnalyticsProvider } from "@/providers/PostHogProvider"; // Assuming PostHogProvider.tsx now exports AnalyticsProvider
+import { AnalyticsProvider } from "@/providers/PostHogProvider";
+import { BetterAuthProvider } from "@/providers/BetterAuthProvider";
 import { Toaster } from "sonner";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Metadata } from "next";
@@ -28,7 +29,7 @@ export default function RootLayout({
                 enableSystem
                 disableTransitionOnChange
               >
-                {children}
+                <BetterAuthProvider>{children}</BetterAuthProvider>
               </ThemeProvider>
               <Toaster position="bottom-right" />
             </QueryProvider>

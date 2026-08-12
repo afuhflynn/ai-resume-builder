@@ -56,9 +56,9 @@ export function useResumes(page: number, limit: number) {
   return useQuery({
     queryKey: ["resumes", page, limit],
     queryFn: () => api.resume.getAll({ page, limit }),
-    staleTime: 30 * 60 * 1000, // 30 minutes
-    gcTime: 3 * 60 * 1000, // 3 minutes
-    refetchOnWindowFocus: true,
+    staleTime: 5 * 60 * 1000, // 5 minutes – shorter for freshness
+    gcTime: 10 * 60 * 1000, // 10 minutes – gc > stale to avoid premature eviction
+    refetchOnWindowFocus: false,
     refetchOnMount: true,
     retry: 1,
     retryDelay: 1000,
@@ -119,10 +119,10 @@ export function useTemplates() {
   return useQuery({
     queryKey: ["templates"],
     queryFn: () => api.template.getAll(),
-    staleTime: 24 * 60 * 60 * 1000, // 24 hours
-    gcTime: 24 * 60 * 60 * 1000, // 24 hours
+    staleTime: 5 * 60 * 1000, // 5 minutes – was 24h, too stale for seed changes
+    gcTime: 30 * 60 * 1000,
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    refetchOnMount: true,
     retry: 2,
     retryDelay: 1000,
   });
