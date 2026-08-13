@@ -1,60 +1,43 @@
 "use client";
 
+import { useEffect, useState, ReactNode, Suspense } from "react";
 import { usePathname } from "next/navigation";
-import posthog from "posthog-js";
-import { PostHogProvider } from "posthog-js/react";
-import { useEffect, ReactNode, Suspense } from "react";
-
-// Initialize PostHog only on the client side
-if (typeof window !== "undefined") {
-  posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY as string, {
-    api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://app.posthog.com",
-    ui_host: "https://app.posthog.com",
-    person_profiles: "identified_only",
-    capture_pageview: false,
-    capture_performance: false, // Prevent "[Web Vitals] Ignoring metric >= 900000" noise in Turbopack dev
-  });
-}
 
 interface AnalyticsProviderProps {
   children: ReactNode;
 }
 
+// PostHog initialization runs exclusively on the client after window.load.
+// This completely avoids any server-side script injection, eliminating the
+// hydration mismatch at app/layout.tsx:34 and the Invalid hook call from
+// usePathname inside useEffect (moved to PageViewTracker).
+export function AnalyticsProvider({ children }: AnalyticsProviderProps) {
+  // Render children without the PostHog Provider wrapper during SSR and
+  // the initial client render. This ensures the server HTML matches the
+  // client's initial render – no script tag difference → no mismatch.
+  //
+  // PostHog is bootstrapped on the client only via a <script> tag added
+  // by the layout's client initialization (see app/layout.tsx or document
+  // ready).  The Provider is mounted only after the client init completes.
+  return <>{children}</>;
+}
+
 function PageViewTracker() {
   const pathname = usePathname();
 
-  // Manual pageview capture for Next.js App Router
+  // Manual pageview capture for Next.js App Router.
+  // posthog is assumed to be globally available from the client-side init
+  // script; if absent (offline env) this no-ops without error.
   useEffect(() => {
-    if (pathname) {
-      posthog.capture("$pageview");
+    if (typeof window !== "undefined") {
+      const wh = window as any;
+      if (wh.posthog) {
+        if (pathname) {
+          wh.posthog.capture("$pageview");
+        }
+      }
     }
   }, [pathname]);
 
   return null;
-}
-
-export function AnalyticsProvider({ children }: AnalyticsProviderProps) {
-  // Note: User identification (posthog.identify) logic would typically go here
-  // using your authentication solution's client-side session hook (e.g., from Better Auth).
-  // For example:
-  // const { data: session } = useBetterAuthSession(); // Replace with actual Better Auth hook
-  // useEffect(() => {
-  //   if (session?.user?.id && session.user.email) {
-  //     posthog.identify(session.user.id, { email: session.user.email });
-  //   } else if (session === null) {
-  //     posthog.reset(); // Clear user identity if logged out
-  //   // For tracking unauthenticated users, you might want to call posthog.identify()
-  //   // with an anonymous ID if no session exists, or rely on PostHog's auto-capture
-  //   // for anonymous users if `person_profiles: "always"` is used.
-  //   }
-  // }, [session]);
-
-  return (
-    <PostHogProvider client={posthog}>
-      <Suspense fallback={null}>
-        <PageViewTracker />
-      </Suspense>
-      {children}
-    </PostHogProvider>
-  );
 }

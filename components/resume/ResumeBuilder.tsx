@@ -397,6 +397,9 @@ export function ResumeBuilder({ id }: { id: string }) {
                       <TabsTrigger value="cover-letter" className="flex-1">
                         Cover Letter
                       </TabsTrigger>
+                      <TabsTrigger value="version-history" className="flex-1">
+                        Version History
+                      </TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="optimizer" className="mt-4">
@@ -405,6 +408,13 @@ export function ResumeBuilder({ id }: { id: string }) {
 
                     <TabsContent value="cover-letter" className="mt-4">
                       <CoverLetterChat />
+                    </TabsContent>
+
+                    <TabsContent value="version-history" className="mt-4">
+                      <VersionHistory
+                        resumeId={id}
+                        onRestore={() => queryClient.invalidateQueries({ queryKey: ["resume", id] })}
+                      />
                     </TabsContent>
                   </Tabs>
                 </TabsContent>
