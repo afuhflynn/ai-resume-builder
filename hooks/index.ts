@@ -5,6 +5,7 @@ import { api } from "@/lib/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { trackResumeAction } from "@/lib/analytics";
 
 export function useUser(id: string) {
   return useQuery({
@@ -165,8 +166,9 @@ export function useDeleteResume({
         queryClient.setQueryData(["resumes", page, limit], context.prevResumes);
       }
     },
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
       toast.success("Resume deleted successfully");
+      trackResumeAction({ name: "resume_deleted", props: { resumeId: id } });
     },
   });
 }
@@ -188,6 +190,10 @@ export function useCreateResume() {
     onSuccess: (data) => {
       toast.success("Resume created successfully");
       const id = (data as any)?.id || (data as any)?.resumeId || (data as any)?.resume?.id;
+      trackResumeAction({
+        name: "resume_created",
+        props: { resumeId: id, templateId: (data as any)?.templateId },
+      });
       if (id) router.push(`/editor/${id}`);
     },
   });
@@ -226,6 +232,10 @@ export function useImportCreateResume() {
     onSuccess: (data) => {
       toast.success("Resume created successfully");
       const id = (data as any)?.id || (data as any)?.resumeId || (data as any)?.resume?.id;
+      trackResumeAction({
+        name: "resume_created",
+        props: { resumeId: id, source: "import" },
+      });
       if (id) router.push(`/editor/${id}`);
     },
   });
@@ -248,6 +258,10 @@ export function useGenerateResume() {
     onSuccess: (data) => {
       toast.success("Resume created successfully");
       const id = (data as any)?.id || (data as any)?.resumeId || (data as any)?.resume?.id;
+      trackResumeAction({
+        name: "resume_created",
+        props: { resumeId: id, source: "ai_generate" },
+      });
       if (id) router.push(`/editor/${id}`);
       else toast.error("Resume created but could not navigate");
     },

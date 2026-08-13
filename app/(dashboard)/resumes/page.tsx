@@ -166,7 +166,7 @@ export default function ResumesPage() {
                       height={377}
                       width={266}
                       className="h-full w-full object-cover object-top hover:scale-[1.02] duration-500 transition-transform"
-                      unoptimized={resume.thumbnailUrl.endsWith(".svg")}
+                      unoptimized={resume.thumbnailUrl.startsWith("/uploads/") || resume.thumbnailUrl.endsWith(".svg")}
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = "/place-holder.png";
                       }}

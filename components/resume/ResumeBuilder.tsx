@@ -31,6 +31,8 @@ import { useQueryStates } from "nuqs";
 import { searchParamsSchema } from "@/nuqs";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { calculateCompleteness } from "@/lib/resume-completeness";
+import { trackResumeAction } from "@/lib/analytics";
 import { useResumeStore } from "@/lib/store/resume-store";
 import { useResume, useUpdateResume, useTemplates } from "@/hooks";
 import { useQueryClient } from "@tanstack/react-query";
@@ -99,6 +101,10 @@ export function ResumeBuilder({ id }: { id: string }) {
         summary: fetchedResume.professionalSummary || "",
         title: fetchedResume.title || "",
         template: (fetchedResume as any).template || undefined,
+        certifications: (fetchedResume as any).certifications || [],
+        leadership: (fetchedResume as any).leadership || [],
+        references: (fetchedResume as any).references || [],
+        portfolioLinks: (fetchedResume as any).portfolioLinks || [],
       });
     }
   }, [fetchedResume, isFetchingResume, setResumeData]);
@@ -112,18 +118,6 @@ export function ResumeBuilder({ id }: { id: string }) {
       toast.error("Please create a resume first");
       return;
     }
-
-    const calculateCompleteness = (data: ResumeData) => {
-      let score = 0;
-      if (data.personalInfo.fullName) score += 20;
-      if (data.personalInfo.email) score += 10;
-      if (data.summary) score += 15;
-      if (data.experience.length > 0) score += 25;
-      if (data.education.length > 0) score += 15;
-      if (data.skills.length > 0) score += 10;
-      if (data.projects.length > 0) score += 5;
-      return Math.min(score, 100);
-    };
 
     const payload = {
       title: resumeData.personalInfo.fullName
@@ -147,11 +141,23 @@ export function ResumeBuilder({ id }: { id: string }) {
       colorTheme: resumeData.themeColor,
       industry: resumeData.industry,
       regionalStandard: resumeData.regionalStandard,
+      certifications: resumeData.certifications || [],
+      leadership: resumeData.leadership || [],
+      references: resumeData.references || [],
+      portfolioLinks: resumeData.portfolioLinks || [],
     };
 
     updateResumeMutation.mutate(payload, {
       onSuccess: () => {
         toast.success("Resume saved successfully!");
+        trackResumeAction({
+          name: "resume_saved",
+          props: {
+            resumeId: id,
+            templateId: resumeData.templateId,
+            completeness: calculateCompleteness(resumeData),
+          },
+        });
       },
       onError: (error) => {
         toast.error("Failed to save resume", {
@@ -165,6 +171,11 @@ export function ResumeBuilder({ id }: { id: string }) {
   const handleTemplateChange = (templateId: string) => {
     // Update local state immediately
     updateTemplate(templateId as TemplateId);
+
+    trackResumeAction({
+      name: "template_selected",
+      props: { templateId, resumeId: id },
+    });
 
     // Optimistically update cache
     queryClient.setQueryData(["resume", id], (old: any) => ({
@@ -386,6 +397,9 @@ export function ResumeBuilder({ id }: { id: string }) {
                       <TabsTrigger value="cover-letter" className="flex-1">
                         Cover Letter
                       </TabsTrigger>
+                      <TabsTrigger value="version-history" className="flex-1">
+                        Version History
+                      </TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="optimizer" className="mt-4">
@@ -394,6 +408,13 @@ export function ResumeBuilder({ id }: { id: string }) {
 
                     <TabsContent value="cover-letter" className="mt-4">
                       <CoverLetterChat />
+                    </TabsContent>
+
+                    <TabsContent value="version-history" className="mt-4">
+                      <VersionHistory
+                        resumeId={id}
+                        onRestore={() => queryClient.invalidateQueries({ queryKey: ["resume", id] })}
+                      />
                     </TabsContent>
                   </Tabs>
                 </TabsContent>

@@ -128,10 +128,10 @@ export async function PUT(
       }
     }
 
-    const updatedResume = await prisma.resume.upsert({
+    const updatedResume = await prisma.resume.update({
       where: { id },
-      update: {
-        title,
+      data: {
+        title: title ?? "Untitled Resume",
         completeness,
         fullName,
         jobTitle,
@@ -156,35 +156,6 @@ export async function PUT(
         viewCount: viewCount ?? undefined,
         industry: industry || undefined,
         regionalStandard: regionalStandard || undefined,
-        templateId: resolvedTemplateId,
-        colorTheme: themeColor,
-      },
-      create: {
-        title,
-        userId: session.user.id,
-        completeness,
-        fullName,
-        jobTitle,
-        email,
-        phone,
-        location,
-        website,
-        linkedin,
-        x,
-        professionalSummary,
-        experiences,
-        skills,
-        projects,
-        educations,
-        certifications: certifications || [],
-        leadership: leadership || [],
-        references: references || [],
-        portfolioLinks: portfolioLinks || [],
-        designConfig: designConfig || {},
-        format: format || "modern",
-        isBlackWhite: isBlackWhite || false,
-        industry: industry || null,
-        regionalStandard: regionalStandard || null,
         templateId: resolvedTemplateId,
         colorTheme: themeColor,
       },

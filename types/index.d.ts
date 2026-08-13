@@ -146,6 +146,7 @@ interface ResumeTemplate {
 
 interface DesignJson {
   layout: string;
+  designConfig?: DesignConfig;
   colors: {
     primary: string;
     secondary: string;

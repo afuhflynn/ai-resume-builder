@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
+import { trackServerEvent } from "@/lib/analytics-server";
 
 /**
  * POST /api/resumes/[id]/duplicate
@@ -59,6 +60,12 @@ export async function POST(
         profile: existing.profile,
       },
       include: { template: true },
+    });
+
+    trackServerEvent(session.user.id, "resume_duplicated", {
+      resumeId: duplicated.id,
+      sourceResumeId: id,
+      templateId: duplicated.templateId,
     });
 
     // Async generate assets
